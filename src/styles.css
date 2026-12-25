@@ -1703,6 +1703,295 @@ textarea.text-input {
   }
 }
 
+/* ---------- Dedicated Labs (Shaders Lab & Background Lab) ---------- */
+.lab-app {
+  position: relative;
+  height: 100svh;
+  width: 100vw;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.lab-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 76px 344px 92px 24px;
+}
+
+.lab-canvas-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 36px 96px -34px var(--shadow), 0 0 0 1px var(--line-strong);
+  background: var(--bg);
+}
+.lab-canvas-wrap canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.lab-panel {
+  position: fixed;
+  top: 72px;
+  right: 16px;
+  bottom: 84px;
+  width: 312px;
+  border-radius: var(--r-panel);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 30;
+}
+
+.lab-dock {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 5px;
+  border-radius: var(--r-pill);
+  z-index: 36;
+  max-width: calc(100vw - 24px);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.lab-dock::-webkit-scrollbar {
+  display: none;
+}
+
+.palette-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.pal-preset-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 7px;
+  border-radius: 11px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  text-align: left;
+  transition: border-color 120ms var(--ease-out), transform 110ms var(--ease-out);
+}
+.pal-preset-btn:hover {
+  border-color: var(--line-strong);
+  transform: translateY(-1px);
+}
+.pal-preset-btn.active {
+  border-color: var(--text);
+}
+.pal-bar {
+  width: 100%;
+  height: 14px;
+  border-radius: 6px;
+  border: 1px solid oklch(1 0 0 / 0.12);
+}
+.pal-preset-btn span {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ratio-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+.ratio-btn {
+  height: 30px;
+  border-radius: 9px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  transition: border-color 120ms var(--ease-out), color 120ms var(--ease-out), background 120ms var(--ease-out);
+}
+.ratio-btn:hover {
+  color: var(--text);
+  border-color: var(--line-strong);
+}
+.ratio-btn.active {
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-color: transparent;
+}
+
+.code-drawer {
+  position: fixed;
+  left: 16px;
+  bottom: 78px;
+  width: min(580px, calc(100vw - 32px));
+  max-height: 48svh;
+  border-radius: var(--r-panel);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 42;
+  animation: sheetIn 220ms var(--ease-out);
+}
+.code-pre {
+  margin: 0;
+  padding: 14px 16px;
+  overflow: auto;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text);
+  background: var(--bg);
+}
+
+/* Text Lab extras */
+.font-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+.font-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  text-align: left;
+  overflow: hidden;
+  transition: border-color 120ms var(--ease-out), transform 110ms var(--ease-out);
+}
+.font-card:hover {
+  border-color: var(--line-strong);
+  transform: translateY(-1px);
+}
+.font-card.active {
+  border-color: var(--text);
+}
+.font-card pre {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1;
+  overflow: hidden;
+  white-space: pre;
+  color: var(--text);
+  max-height: 70px;
+}
+.spinner-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+.spinner-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 18px 12px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  transition: border-color 120ms var(--ease-out), transform 110ms var(--ease-out);
+}
+.spinner-card:hover {
+  border-color: var(--text);
+  transform: translateY(-1px);
+}
+.spinner-glyph {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  min-height: 28px;
+  display: grid;
+  place-items: center;
+  color: var(--text);
+}
+.decor-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+}
+.decor-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  text-align: left;
+  transition: border-color 120ms var(--ease-out);
+}
+.decor-card:hover {
+  border-color: var(--text);
+}
+.decor-card pre {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.25;
+  overflow-x: auto;
+  color: var(--text);
+}
+.banner-stage {
+  border-radius: 16px;
+  padding: 26px 22px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  overflow: auto;
+  min-height: 220px;
+  display: grid;
+  place-items: center;
+}
+.banner-stage pre {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.02;
+  white-space: pre;
+}
+
+.anim-stage {
+  min-height: 180px;
+  border-radius: 16px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  font-family: var(--font-mono);
+  font-size: clamp(20px, 3.6vw, 38px);
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
+@media (max-width: 960px) {
+  .lab-stage {
+    padding: 70px 14px 300px;
+  }
+  .lab-panel {
+    top: auto;
+    left: 12px;
+    right: 12px;
+    bottom: 72px;
+    width: auto;
+    max-height: 36svh;
+  }
+}
+
 /* ---------- React Bits–inspired interactive effects ---------- */
 .style-tile,
 .sample-card,

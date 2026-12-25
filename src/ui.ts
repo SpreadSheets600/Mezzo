@@ -21,6 +21,22 @@ export function el<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
+export type LabRoute = "studio" | "text" | "shaders" | "backgrounds";
+
+export function buildLabNav(active: LabRoute): HTMLElement {
+  const items: [LabRoute, string, string][] = [
+    ["studio", "/", "Studio"],
+    ["text", "/text", "Text"],
+    ["shaders", "/shaders", "Shaders"],
+    ["backgrounds", "/backgrounds", "Backgrounds"],
+  ];
+  const wrap = el("nav", { class: "nav-switch", "aria-label": "Labs" });
+  items.forEach(([id, href, label]) => {
+    wrap.append(el("a", { href, class: `nav-link${id === active ? " active" : ""}` }, label));
+  });
+  return wrap;
+}
+
 export function icon(name: IconName | "arrowsX"): HTMLElement {
   const wrap = document.createElement("span");
   wrap.className = "ico";

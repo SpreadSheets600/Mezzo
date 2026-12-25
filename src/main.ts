@@ -44,7 +44,7 @@ import {
   exportVideo,
   type ExportFormat,
 } from "./export";
-import { buildControl, el, icon } from "./ui";
+import { buildControl, buildLabNav, el, icon } from "./ui";
 import { attachDockMagnify, attachMagnet, attachSpotlight, scrambleText, triggerClickSpark } from "./fx_ui";
 
 const app = document.getElementById("app")!;
@@ -506,7 +506,8 @@ function buildShell() {
   playBtn = el("button", { type: "button", class: "icon-btn desktop-only", "aria-label": "Play or pause motion", title: "Play / Pause (Space)" }, icon("pause")) as HTMLButtonElement;
   const shareBtn = el("button", { type: "button", class: "icon-btn desktop-only", "aria-label": "Copy recipe link", title: "Copy recipe link" }, icon("share"));
   themeBtn = el("button", { type: "button", class: "icon-btn", "aria-label": "Switch theme" }, icon("sun")) as HTMLButtonElement;
-  const textLink = el("a", { href: "/text", class: "nav-link desktop-only" }, "Text Lab");
+  const labNav = buildLabNav("studio");
+  labNav.classList.add("desktop-only");
 
   undoBtn.addEventListener("click", doUndo);
   redoBtn.addEventListener("click", doRedo);
@@ -520,7 +521,7 @@ function buildShell() {
   shareBtn.addEventListener("click", copyRecipeUrl);
   themeBtn.addEventListener("click", () => applyTheme(theme === "dark" ? "light" : "dark"));
 
-  const topRight = el("div", { class: "pill-bar glass" }, undoBtn, redoBtn, compareBtn, cropBtn, playBtn, shareBtn, themeBtn, el("span", { class: "sep desktop-only" }), textLink);
+  const topRight = el("div", { class: "pill-bar glass" }, undoBtn, redoBtn, compareBtn, cropBtn, playBtn, shareBtn, themeBtn, el("span", { class: "sep desktop-only" }), labNav);
   const hudTop = el("header", { class: "hud-top" }, topLeft, topRight);
 
   // Full-bleed Canvas Stage
