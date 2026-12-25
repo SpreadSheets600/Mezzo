@@ -1,15 +1,35 @@
 import type { Picture } from "./gl";
 import type { Crop } from "./state";
 
+export type GifTrack = {
+  frames: ImageBitmap[];
+  delays: number[];
+  totalMs: number;
+  frameAt(timeSec: number): ImageBitmap;
+};
+
 export type LoadedMedia = {
-  kind: "image" | "video" | "camera";
+  kind: "image" | "video" | "gif" | "camera";
   name: string;
   picture: Picture;
   video?: HTMLVideoElement;
+  gif?: GifTrack;
   stream?: MediaStream;
   duration?: number;
   dispose: () => void;
 };
+
+/** Given per-frame delays in ms and elapsed time in seconds, returns the looped frame index. */
+export function gifFrameIndex(delays: number[], timeSec: number): number {
+  const total = delays.reduce((a, b) => a + b, 0);
+  if (total <= 0 || delays.length <= 1) return 0;
+  let t = ((timeSec * 1000) % total + total) % total;
+  for (let i = 0; i < delays.length; i++) {
+    if (t < delays[i]!) return i;
+    t -= delays[i]!;
+  }
+  return delays.length - 1;
+}
 
 export function outputSize(
   media: { w: number; h: number } | null,
@@ -111,9 +131,57 @@ export async function openCamera(): Promise<LoadedMedia> {
   };
 }
 
+export async function loadGifFile(file: File): Promise<LoadedMedia> {
+  if (typeof ImageDecoder === "undefined") {
+    return loadImageBlob(file, file.name);
+  }
+  let decoder: ImageDecoder | null = null;
+  try {
+    const buffer = await file.arrayBuffer();
+    decoder = new ImageDecoder({ data: buffer, type: "image/gif" });
+    await decoder.tracks.ready;
+    const track = decoder.tracks.selectedTrack;
+    const count = Math.min(240, track?.frameCount ?? 1);
+    if (count <= 1) {
+      decoder.close();
+      return loadImageBlob(file, file.name);
+    }
+    const frames: ImageBitmap[] = [];
+    const delays: number[] = [];
+    for (let i = 0; i < count; i++) {
+      const res = await decoder.decode({ frameIndex: i, completeFramesOnly: true });
+      const bmp = await createImageBitmap(res.image);
+      const ms = Math.max(20, Math.round((res.image.duration ?? 100_000) / 1000));
+      res.image.close();
+      frames.push(bmp);
+      delays.push(ms);
+    }
+    decoder.close();
+    const totalMs = delays.reduce((a, b) => a + b, 0);
+    const gif: GifTrack = {
+      frames,
+      delays,
+      totalMs,
+      frameAt: (tSec) => frames[gifFrameIndex(delays, tSec)]!,
+    };
+    return {
+      kind: "gif",
+      name: cleanName(file.name),
+      picture: { image: frames[0]!, w: frames[0]!.width, h: frames[0]!.height, live: true },
+      gif,
+      duration: totalMs / 1000,
+      dispose: () => frames.forEach((f) => f.close()),
+    };
+  } catch {
+    decoder?.close();
+    return loadImageBlob(file, file.name);
+  }
+}
+
 export async function loadFile(file: File): Promise<LoadedMedia> {
   if (file.type.startsWith("video/")) return loadVideoFile(file);
-  if (file.type.startsWith("image/") || /\.(png|jpe?g|webp|gif|avif|bmp|svg)$/i.test(file.name)) {
+  if (file.type === "image/gif" || /\.gif$/i.test(file.name)) return loadGifFile(file);
+  if (file.type.startsWith("image/") || /\.(png|jpe?g|webp|avif|bmp|svg)$/i.test(file.name)) {
     return loadImageBlob(file, file.name);
   }
   throw new Error("Drop an image (PNG, JPG, WebP, GIF, AVIF) or video (MP4, WebM, MOV)");

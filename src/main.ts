@@ -67,6 +67,8 @@ let inspectorOpen = false;
 let cropOpen = false;
 let hoverFx: string | null = null;
 let phase = 0;
+let gifTime = 0;
+let gifPaused = false;
 let lastFrame = performance.now();
 let dirty = true;
 let sourceVersion = 0;
@@ -236,7 +238,7 @@ function renderNow() {
 
   const srcLabel = isGen
     ? (META[state.generator?.fx ?? ""]?.name ?? "Shader").toUpperCase()
-    : (media?.name ?? "Image").replace(/-/g, " ").toUpperCase();
+    : `${(media?.name ?? "Image").replace(/-/g, " ").toUpperCase()}${media?.kind === "gif" ? " · GIF" : ""}`;
   scrambleText(telemetrySourceEl, srcLabel, 240);
   telemetryDimEl.textContent = `${srcDim?.w ?? sz.w} × ${srcDim?.h ?? sz.h}`;
   const active = activeLayer();
@@ -321,6 +323,18 @@ function tick(now: number) {
   if (state.playing && hasMotion()) {
     phase = (phase + dt / state.duration) % 1;
     dirty = true;
+  }
+  if (media?.kind === "gif" && media.gif && state.sourceKind === "image" && !gifPaused) {
+    gifTime = (gifTime + dt) % Math.max(0.05, media.duration ?? 1);
+    const nextImg = media.gif.frameAt(gifTime);
+    if (nextImg !== media.picture.image) {
+      media.picture.image = nextImg;
+      dirty = true;
+    }
+    if (media.duration) {
+      videoScrubEl.value = String((gifTime / media.duration) * 1000);
+      videoTimeEl.textContent = `${gifTime.toFixed(1)}s`;
+    }
   }
   if (liveVideo && media?.video && !media.video.paused) {
     dirty = true;
@@ -420,7 +434,12 @@ async function setMedia(loaded: LoadedMedia, sampleId: string | null = null) {
   clearThumbs();
   updateAura();
   renderStockStrip();
-  videoBarEl.hidden = loaded.kind !== "video";
+  gifTime = 0;
+  gifPaused = false;
+  videoBarEl.hidden = loaded.kind !== "video" && loaded.kind !== "gif";
+  videoPlayBtn.replaceChildren(icon("pause"));
+  videoScrubEl.value = "0";
+  videoTimeEl.textContent = "0.0s";
   syncToolbar();
   if (stylesOpen) renderStyleSheet();
   triggerReveal();
@@ -560,16 +579,28 @@ function buildShell() {
   cropBarEl = buildCropBar();
   cropBarEl.hidden = true;
 
-  // Video scrub bar
-  videoPlayBtn = el("button", { type: "button", class: "icon-btn", "aria-label": "Play/pause video" }, icon("pause")) as HTMLButtonElement;
+  // Video / animated GIF scrub bar
+  videoPlayBtn = el("button", { type: "button", class: "icon-btn", "aria-label": "Play/pause animation" }, icon("pause")) as HTMLButtonElement;
   videoPlayBtn.addEventListener("click", () => {
+    if (media?.kind === "gif") {
+      gifPaused = !gifPaused;
+      videoPlayBtn.replaceChildren(icon(gifPaused ? "play" : "pause"));
+      return;
+    }
     if (!media?.video) return;
     if (media.video.paused) media.video.play();
     else media.video.pause();
     videoPlayBtn.replaceChildren(icon(media.video.paused ? "play" : "pause"));
   });
-  videoScrubEl = el("input", { type: "range", min: 0, max: 1000, value: 0, "aria-label": "Seek video" }) as HTMLInputElement;
+  videoScrubEl = el("input", { type: "range", min: 0, max: 1000, value: 0, "aria-label": "Seek timeline" }) as HTMLInputElement;
   videoScrubEl.addEventListener("input", () => {
+    if (media?.kind === "gif" && media.gif && media.duration) {
+      gifTime = (Number(videoScrubEl.value) / 1000) * media.duration;
+      media.picture.image = media.gif.frameAt(gifTime);
+      videoTimeEl.textContent = `${gifTime.toFixed(1)}s`;
+      requestRender();
+      return;
+    }
     if (!media?.video || !media.duration) return;
     media.video.currentTime = (Number(videoScrubEl.value) / 1000) * media.duration;
     requestRender();
@@ -702,7 +733,7 @@ function buildShell() {
   attachSpotlight(styleSheetEl);
 
   const dropOverlay = el("div", { class: "drop-overlay", hidden: true }, "Drop photo or video to transform");
-  fileInputEl = el("input", { type: "file", accept: "image/*,video/*", hidden: true }) as HTMLInputElement;
+  fileInputEl = el("input", { type: "file", accept: "image/*,image/gif,video/*", hidden: true }) as HTMLInputElement;
   fileInputEl.addEventListener("change", () => {
     if (fileInputEl.files?.length) handleFiles(fileInputEl.files);
     fileInputEl.value = "";
@@ -1272,7 +1303,7 @@ function openExportModal() {
   let cols = 100;
   let vidEdge = 960;
   let fps = 15;
-  let duration = 4;
+  let duration = media?.duration ? Math.min(10, Math.max(1, Math.round(media.duration))) : 4;
   let gifColors = 128;
   let abortCtrl: AbortController | null = null;
 

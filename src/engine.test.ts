@@ -4,7 +4,7 @@ import { IMAGE_EFFECTS, META, PRESETS, SOURCE_EFFECTS, effects } from "./fx";
 import { fragment } from "./fx/glsl";
 import { curveTable } from "./fx/finish";
 import { decodeRecipe, encodeRecipe, initialState } from "./state";
-import { outputSize } from "./media";
+import { gifFrameIndex, outputSize } from "./media";
 
 test("all registered effects have metadata and build GLSL fragments", () => {
   const allMeta = [...IMAGE_EFFECTS, ...SOURCE_EFFECTS];
@@ -61,6 +61,16 @@ test("outputSize respects rotation, crop, and even video dims", () => {
   expect(sz.h).toBe(960);
   expect(sz.w % 2).toBe(0);
   expect(sz.h % 2).toBe(0);
+});
+
+test("gifFrameIndex loops accurately across per-frame delays", () => {
+  const delays = [100, 200, 100]; // 400ms total
+  expect(gifFrameIndex(delays, 0)).toBe(0);
+  expect(gifFrameIndex(delays, 0.05)).toBe(0);
+  expect(gifFrameIndex(delays, 0.12)).toBe(1);
+  expect(gifFrameIndex(delays, 0.35)).toBe(2);
+  expect(gifFrameIndex(delays, 0.45)).toBe(0);
+  expect(gifFrameIndex(delays, 0.55)).toBe(1);
 });
 
 test("defaults clones cleanly without sharing mutable arrays", () => {

@@ -10,7 +10,7 @@ Four unified workspaces sharing one obsidian darkroom interface, dark and light 
 
 | Lab | Route | What it does |
 | --- | --- | --- |
-| **Studio** | `/` | Turn photos, videos, or webcam feeds into 137 real-time WebGL2 effects with multi-layer blending, masks, tone curves, and split compare. |
+| **Studio** | `/` | Turn photos, animated GIFs, videos, or webcam feeds into 137 real-time WebGL2 effects with multi-layer blending, masks, tone curves, and split compare. |
 | **Text Lab** | `/text` | 18 FIGlet ASCII banner fonts with live specimen gallery, frames, themes, animated spinners, box decorators, glitch, blur, censor, text faces, and 16 Unicode fonts. |
 | **Shaders Lab** | `/shaders` | 11 procedural WebGL2 generators (raymarched 3D, metaballs, mesh gradients, clouds, dunes, tunnels, voronoi) piped live through ASCII, dither, halftone, glass, CRT, and more, plus a GLSL code viewer. |
 | **Background Lab** | `/backgrounds` | 4K wallpapers, OG cards, mesh gradients, dunes, ripples, dither textures, glass refraction, film grain, dot/line grids, and CSS copy. |

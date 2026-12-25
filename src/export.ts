@@ -297,6 +297,8 @@ export async function exportGif(
     const phase = i / frames;
     if (media?.video && media.kind === "video" && media.duration) {
       await seekVideo(media.video, (phase * opts.duration) % media.duration);
+    } else if (media?.gif && media.kind === "gif") {
+      media.picture.image = media.gif.frameAt(phase * opts.duration);
     }
     const glCanvas = renderToCanvas(renderer, media, state, w, h, phase);
     ctx.fillStyle = "#0b0b0d";
@@ -358,6 +360,8 @@ export async function exportVideo(
     const phase = i / frames;
     if (media?.video && media.kind === "video" && media.duration) {
       await seekVideo(media.video, (phase * opts.duration) % media.duration);
+    } else if (media?.gif && media.kind === "gif") {
+      media.picture.image = media.gif.frameAt(phase * opts.duration);
     }
     const glCanvas = renderToCanvas(renderer, media, state, w, h, phase);
     ctx.fillStyle = "#0b0b0d";
