@@ -506,7 +506,7 @@ function buildShell() {
   playBtn = el("button", { type: "button", class: "icon-btn desktop-only", "aria-label": "Play or pause motion", title: "Play / Pause (Space)" }, icon("pause")) as HTMLButtonElement;
   const shareBtn = el("button", { type: "button", class: "icon-btn desktop-only", "aria-label": "Copy recipe link", title: "Copy recipe link" }, icon("share"));
   themeBtn = el("button", { type: "button", class: "icon-btn", "aria-label": "Switch theme" }, icon("sun")) as HTMLButtonElement;
-  const textLink = el("a", { href: "/text.html", class: "nav-link desktop-only" }, "Text Lab");
+  const textLink = el("a", { href: "/text", class: "nav-link desktop-only" }, "Text Lab");
 
   undoBtn.addEventListener("click", doUndo);
   redoBtn.addEventListener("click", doRedo);

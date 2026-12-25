@@ -11,6 +11,16 @@ import { signal } from "./signal";
 import { distort } from "./distort";
 import { finish } from "./finish";
 import { sources } from "./sources";
+import helleboreUrl from "../assets/samples/hellebore.webp";
+import cosmosUrl from "../assets/samples/cosmos.webp";
+import pearlUrl from "../assets/samples/pearl.webp";
+import waveUrl from "../assets/samples/wave.webp";
+import earthUrl from "../assets/samples/earth.webp";
+import goghUrl from "../assets/samples/gogh.webp";
+import medusaUrl from "../assets/samples/medusa.webp";
+import wandererUrl from "../assets/samples/wanderer.webp";
+import pillarsUrl from "../assets/samples/pillars.webp";
+import deepUrl from "../assets/samples/deep.webp";
 
 export type Category =
   | "Text & Dots"
@@ -481,14 +491,14 @@ export const PRESETS: Preset[] = [
 ];
 
 export const SAMPLES = [
-  { id: "hellebore", name: "Hellebore", src: "/samples/hellebore.webp", credit: "Botanical study" },
-  { id: "cosmos", name: "Twilight Cosmos", src: "/samples/cosmos.webp", credit: "Meadow study" },
-  { id: "pearl", name: "Girl with a Pearl Earring", src: "/samples/pearl.webp", credit: "Vermeer, public domain" },
-  { id: "wave", name: "The Great Wave", src: "/samples/wave.webp", credit: "Hokusai, public domain" },
-  { id: "earth", name: "Blue Marble", src: "/samples/earth.webp", credit: "Apollo 17 / NASA" },
-  { id: "gogh", name: "Self-Portrait", src: "/samples/gogh.webp", credit: "Van Gogh, public domain" },
-  { id: "medusa", name: "Discomedusae", src: "/samples/medusa.webp", credit: "Haeckel, public domain" },
-  { id: "wanderer", name: "Wanderer above Fog", src: "/samples/wanderer.webp", credit: "Friedrich, public domain" },
-  { id: "pillars", name: "Pillars of Creation", src: "/samples/pillars.webp", credit: "NASA / ESA" },
-  { id: "deep", name: "Ultra Deep Field", src: "/samples/deep.webp", credit: "NASA / ESA" },
+  { id: "hellebore", name: "Hellebore", src: helleboreUrl, credit: "Botanical study" },
+  { id: "cosmos", name: "Twilight Cosmos", src: cosmosUrl, credit: "Meadow study" },
+  { id: "pearl", name: "Girl with a Pearl Earring", src: pearlUrl, credit: "Vermeer, public domain" },
+  { id: "wave", name: "The Great Wave", src: waveUrl, credit: "Hokusai, public domain" },
+  { id: "earth", name: "Blue Marble", src: earthUrl, credit: "Apollo 17 / NASA" },
+  { id: "gogh", name: "Self-Portrait", src: goghUrl, credit: "Van Gogh, public domain" },
+  { id: "medusa", name: "Discomedusae", src: medusaUrl, credit: "Haeckel, public domain" },
+  { id: "wanderer", name: "Wanderer above Fog", src: wandererUrl, credit: "Friedrich, public domain" },
+  { id: "pillars", name: "Pillars of Creation", src: pillarsUrl, credit: "NASA / ESA" },
+  { id: "deep", name: "Ultra Deep Field", src: deepUrl, credit: "NASA / ESA" },
 ];

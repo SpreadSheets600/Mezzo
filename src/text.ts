@@ -263,7 +263,7 @@ function build() {
     "div",
     { class: "nav-switch" },
     el("a", { href: "/", class: "nav-link" }, "Studio"),
-    el("a", { href: "/text.html", class: "nav-link active" }, "Text Lab"),
+    el("a", { href: "/text", class: "nav-link active" }, "Text Lab"),
   );
   themeBtn = el("button", { type: "button", class: "icon-btn", "aria-label": "Toggle theme" }, icon(theme === "dark" ? "sun" : "moon")) as HTMLButtonElement;
   themeBtn.addEventListener("click", () => applyTheme(theme === "dark" ? "light" : "dark"));
