@@ -403,7 +403,7 @@ function build() {
 
       draw();
       drawGallery();
-      stageBox.append(stageInner, el("div", { class: "ctrl-label", style: "padding:2px 2px 0" }, "Font specimen — click any to switch"), gallery);
+      stageBox.append(stageInner, el("div", { class: "ctrl-label", style: "padding:2px 2px 0" }, "Font specimen - click any to switch"), gallery);
       setPanel(
         makeSec("Banner", el("div", { class: "controls" }, el("div", { class: "ctrl" }, el("span", { class: "ctrl-label" }, "Text"), input), el("div", { class: "ctrl" }, el("span", { class: "ctrl-label" }, "Font (18)"), sel), el("div", { class: "ctrl" }, el("span", { class: "ctrl-label" }, "Frame"), frameSel))),
         makeSec("Theme", stockGrid),

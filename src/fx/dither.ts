@@ -23,7 +23,7 @@ export const PALETTES: Record<string, string[]> = {
 
 const ALGORITHMS = [
   "Bayer 2×2", "Bayer 4×4", "Bayer 8×8", "Bayer 16×16", "Clustered dots", "Radial", "Horizontal lines", "Vertical lines", "Diagonal lines", "White noise", "Blue noise",
-  "Floyd–Steinberg", "Atkinson", "Stucki", "Sierra Lite", "Jarvis–Judice–Ninke", "Burkes",
+  "Floyd-Steinberg", "Atkinson", "Stucki", "Sierra Lite", "Jarvis-Judice-Ninke", "Burkes",
 ];
 const BLUE = 10;
 const DIFFUSION = 11;

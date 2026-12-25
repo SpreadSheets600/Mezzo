@@ -529,7 +529,7 @@ function buildShell() {
 
   frameEl = el("div", { class: "canvas-frame" }, canvasEl, compareLayerEl, compareBarEl, compareBeforeLbl, compareAfterLbl, handleOverlayEl);
   telemetrySourceEl = el("span", {}, "HELLEBORE");
-  telemetryDimEl = el("span", {}, "— × —");
+  telemetryDimEl = el("span", {}, "- × -");
   telemetryLoupeEl = el("span", {}, "DRAG SPLIT TO REVEAL");
   telemetryFxEl = el("span", {}, "CHARACTERS");
 
