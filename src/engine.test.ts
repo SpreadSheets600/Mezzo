@@ -1,0 +1,71 @@
+import { expect, test } from "bun:test";
+import { defaults } from "./fx/def";
+import { IMAGE_EFFECTS, META, PRESETS, SOURCE_EFFECTS, effects } from "./fx";
+import { fragment } from "./fx/glsl";
+import { curveTable } from "./fx/finish";
+import { decodeRecipe, encodeRecipe, initialState } from "./state";
+import { outputSize } from "./media";
+
+test("all registered effects have metadata and build GLSL fragments", () => {
+  const allMeta = [...IMAGE_EFFECTS, ...SOURCE_EFFECTS];
+  expect(allMeta.length).toBeGreaterThanOrEqual(130);
+  for (const id of Object.keys(effects)) {
+    expect(META[id]).toBeDefined();
+    const src = fragment(effects[id]!);
+    expect(src).toContain("#version 300 es");
+    expect(src).toContain("vec4 fx(");
+  }
+});
+
+test("every curated preset references real effects and valid parameter keys", () => {
+  for (const preset of PRESETS) {
+    if (preset.sourceFx) {
+      const fx = effects[preset.sourceFx.fx];
+      expect(fx).toBeDefined();
+      for (const k of Object.keys(preset.sourceFx.p ?? {})) expect(k in fx!.params).toBe(true);
+    }
+    for (const l of preset.layers) {
+      const fx = effects[l.fx];
+      expect(fx).toBeDefined();
+      for (const k of Object.keys(l.p ?? {})) expect(k in fx!.params).toBe(true);
+    }
+  }
+});
+
+test("recipe encode/decode round-trips layers and generator", () => {
+  const state = initialState();
+  state.layers[0]!.p.size = 18;
+  state.layers[0]!.opacity = 72;
+  const code = encodeRecipe(state);
+  const decoded = decodeRecipe(code);
+  expect(decoded).not.toBeNull();
+  expect(decoded!.layers[0]!.fx).toBe(state.layers[0]!.fx);
+  expect(decoded!.layers[0]!.p.size).toBe(18);
+  expect(decoded!.layers[0]!.opacity).toBe(72);
+});
+
+test("curveTable preserves endpoints and stays bounded", () => {
+  const table = curveTable([[0, 0], [0.25, 0.15], [0.75, 0.9], [1, 1]]);
+  expect(table.length).toBe(256);
+  expect(Math.round(table[0]!)).toBe(0);
+  expect(Math.round(table[255]!)).toBe(255);
+  for (const v of table) {
+    expect(v).toBeGreaterThanOrEqual(0);
+    expect(v).toBeLessThanOrEqual(255);
+  }
+});
+
+test("outputSize respects rotation, crop, and even video dims", () => {
+  const sz = outputSize({ w: 1000, h: 500 }, { x: 0, y: 0, w: 1, h: 1, turn: 1, flipX: false, flipY: false }, 960, true);
+  expect(sz.w).toBe(480);
+  expect(sz.h).toBe(960);
+  expect(sz.w % 2).toBe(0);
+  expect(sz.h % 2).toBe(0);
+});
+
+test("defaults clones cleanly without sharing mutable arrays", () => {
+  const a = defaults(effects.dither!);
+  const b = defaults(effects.dither!);
+  (a.pal as string[]).push("#123456");
+  expect((b.pal as string[]).length).toBeLessThan((a.pal as string[]).length);
+});

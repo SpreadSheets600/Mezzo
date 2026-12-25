@@ -1,0 +1,26 @@
+{
+  "name": "mezzo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun ./index.html ./text.html",
+    "build": "rm -rf dist && bun build ./index.html ./text.html --outdir dist --minify && cp -r public/. dist/",
+    "check": "tsc --noEmit && bun test",
+    "deploy": "bun run build && bunx wrangler deploy"
+  },
+  "dependencies": {
+    "@fontsource-variable/instrument-sans": "^5.3.1",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "figlet": "^1.13.2",
+    "gifenc": "^1.0.3",
+    "mediabunny": "^1.66.8"
+  },
+  "devDependencies": {
+    "@iconify-json/pixelarticons": "^1.2.10",
+    "@iconify-json/solar": "^1.2.18",
+    "@types/bun": "^1.5.0",
+    "@types/figlet": "^1.7.0",
+    "typescript": "^7.1.2",
+    "wrangler": "^4.177.0"
+  }
+}
