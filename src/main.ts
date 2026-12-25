@@ -44,7 +44,7 @@ import {
   exportVideo,
   type ExportFormat,
 } from "./export";
-import { buildControl, buildLabNav, el, icon } from "./ui";
+import { buildControl, buildUnifiedHeader, el, icon } from "./ui";
 import { attachDockMagnify, attachMagnet, attachSpotlight, scrambleText, triggerClickSpark } from "./fx_ui";
 
 const app = document.getElementById("app")!;
@@ -117,7 +117,7 @@ function applyTheme(next: Theme) {
   theme = next;
   document.documentElement.setAttribute("data-theme", next);
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", next === "dark" ? "#110f0e" : "#f3efe8");
+  if (meta) meta.setAttribute("content", next === "dark" ? "#09090b" : "#f1f1f4");
   saveTheme(next);
   if (themeBtn) {
     themeBtn.replaceChildren(icon(next === "dark" ? "sun" : "moon"));
@@ -493,12 +493,8 @@ function setInspectorOpen(open: boolean) {
 function buildShell() {
   auraEl = el("div", { class: "aura", "aria-hidden": "true" });
 
-  // Top-left floating pill: brand + inline stock photo switcher (55.jpg, 209.jpg, pearl +)
+  // Unified top header (identical across Studio, Text, Shaders, Backgrounds)
   stockStripEl = el("div", { class: "stock-strip desktop-only" });
-  const brand = el("a", { href: "/", class: "brand", "aria-label": "Mezzo Studio" }, el("span", { class: "brand-dot" }), el("span", {}, "Mezzo"));
-  const topLeft = el("div", { class: "pill-bar glass" }, brand, el("span", { class: "sep desktop-only" }), stockStripEl);
-
-  // Top-right floating whisper-quiet utility pill
   undoBtn = el("button", { type: "button", class: "icon-btn desktop-only", "aria-label": "Undo", title: "Undo (Ctrl+Z)" }, icon("undo")) as HTMLButtonElement;
   redoBtn = el("button", { type: "button", class: "icon-btn desktop-only", "aria-label": "Redo", title: "Redo (Ctrl+Shift+Z)" }, icon("redo")) as HTMLButtonElement;
   compareBtn = el("button", { type: "button", class: "icon-btn", "aria-label": "Compare before and after", title: "Split compare (\\)" }, icon("compare")) as HTMLButtonElement;
@@ -506,8 +502,6 @@ function buildShell() {
   playBtn = el("button", { type: "button", class: "icon-btn desktop-only", "aria-label": "Play or pause motion", title: "Play / Pause (Space)" }, icon("pause")) as HTMLButtonElement;
   const shareBtn = el("button", { type: "button", class: "icon-btn desktop-only", "aria-label": "Copy recipe link", title: "Copy recipe link" }, icon("share"));
   themeBtn = el("button", { type: "button", class: "icon-btn", "aria-label": "Switch theme" }, icon("sun")) as HTMLButtonElement;
-  const labNav = buildLabNav("studio");
-  labNav.classList.add("desktop-only");
 
   undoBtn.addEventListener("click", doUndo);
   redoBtn.addEventListener("click", doRedo);
@@ -521,8 +515,7 @@ function buildShell() {
   shareBtn.addEventListener("click", copyRecipeUrl);
   themeBtn.addEventListener("click", () => applyTheme(theme === "dark" ? "light" : "dark"));
 
-  const topRight = el("div", { class: "pill-bar glass" }, undoBtn, redoBtn, compareBtn, cropBtn, playBtn, shareBtn, themeBtn, el("span", { class: "sep desktop-only" }), labNav);
-  const hudTop = el("header", { class: "hud-top" }, topLeft, topRight);
+  const hudTop = buildUnifiedHeader("studio", [undoBtn, redoBtn, compareBtn, cropBtn, playBtn, shareBtn, themeBtn]);
 
   // Full-bleed Canvas Stage
   canvasEl = el("canvas", { class: "output", "aria-label": "Processed image preview" }) as HTMLCanvasElement;
@@ -694,6 +687,8 @@ function buildShell() {
   const dock = el(
     "nav",
     { class: "dock glass", "aria-label": "Studio controls" },
+    stockStripEl,
+    el("span", { class: "sep desktop-only" }),
     stylesToggleBtn,
     el("span", { class: "sep desktop-only" }),
     ...quickBtns,

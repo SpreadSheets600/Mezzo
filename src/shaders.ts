@@ -4,7 +4,7 @@ import { fragment } from "./fx/glsl";
 import { Renderer } from "./gl";
 import { createLayer, encodeRecipe, loadTheme, saveTheme, type Layer, type Theme } from "./state";
 import { downloadBlob, exportGif, exportRaster, exportVideo } from "./export";
-import { buildControl, buildLabNav, el, icon } from "./ui";
+import { buildControl, buildUnifiedHeader, el, icon } from "./ui";
 import { attachDockMagnify, attachMagnet, scrambleText, triggerClickSpark } from "./fx_ui";
 
 const PALETTES: { name: string; colors: string[] }[] = [
@@ -76,7 +76,7 @@ function applyTheme(next: Theme) {
   theme = next;
   document.documentElement.setAttribute("data-theme", next);
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", next === "dark" ? "#110f0e" : "#f3efe8");
+  if (meta) meta.setAttribute("content", next === "dark" ? "#09090b" : "#f1f1f4");
   saveTheme(next);
   if (themeBtn) themeBtn.replaceChildren(icon(next === "dark" ? "sun" : "moon"));
 }
@@ -198,8 +198,6 @@ function fitCanvas() {
 }
 
 function build() {
-  const topbar = el("header", { class: "topbar" });
-  const brand = el("a", { href: "/", class: "brand" }, el("span", { class: "brand-dot" }), el("span", {}, "Mezzo"));
   playBtn = el("button", { type: "button", class: "icon-btn", title: "Play / Pause (Space)" }, icon("pause")) as HTMLButtonElement;
   playBtn.addEventListener("click", () => {
     playing = !playing;
@@ -214,7 +212,7 @@ function build() {
   });
   themeBtn = el("button", { type: "button", class: "icon-btn", "aria-label": "Toggle theme" }, icon(theme === "dark" ? "sun" : "moon")) as HTMLButtonElement;
   themeBtn.addEventListener("click", () => applyTheme(theme === "dark" ? "light" : "dark"));
-  topbar.append(el("div", { class: "pill-group glass" }, brand, el("span", { class: "sep" }), buildLabNav("shaders")), el("div", { class: "pill-group glass" }, playBtn, codeBtn, themeBtn));
+  const topbar = buildUnifiedHeader("shaders", [playBtn, codeBtn, themeBtn]);
 
   canvasEl = el("canvas", { "aria-label": "Live WebGL2 shader canvas" }) as HTMLCanvasElement;
   wrapEl = el("div", { class: "lab-canvas-wrap" }, canvasEl);

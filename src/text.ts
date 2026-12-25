@@ -20,8 +20,8 @@ import fCyber from "figlet/importable-fonts/Cyberlarge.js";
 
 import { loadTheme, saveTheme, type Theme } from "./state";
 import { downloadBlob } from "./export";
-import { buildLabNav, el, icon } from "./ui";
-import { attachSpotlight, scrambleText, triggerClickSpark } from "./fx_ui";
+import { buildUnifiedHeader, el, icon } from "./ui";
+import { attachDockMagnify, attachSpotlight, scrambleText, triggerClickSpark } from "./fx_ui";
 
 const FONTS: [string, string][] = [
   ["ANSI Shadow", fAnsi],
@@ -278,7 +278,7 @@ function applyTheme(next: Theme) {
   theme = next;
   document.documentElement.setAttribute("data-theme", next);
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", next === "dark" ? "#110f0e" : "#f3efe8");
+  if (meta) meta.setAttribute("content", next === "dark" ? "#09090b" : "#f1f1f4");
   saveTheme(next);
   if (themeBtn) themeBtn.replaceChildren(icon(next === "dark" ? "sun" : "moon"));
 }
@@ -298,40 +298,54 @@ async function copyText(str: string, label = "Copied", ev?: MouseEvent) {
 }
 
 function build() {
-  const topbar = el("header", { class: "topbar" });
-  const brand = el("a", { href: "/", class: "brand" }, el("span", { class: "brand-dot" }), el("span", {}, "Mezzo"));
   themeBtn = el("button", { type: "button", class: "icon-btn", "aria-label": "Toggle theme" }, icon(theme === "dark" ? "sun" : "moon")) as HTMLButtonElement;
   themeBtn.addEventListener("click", () => applyTheme(theme === "dark" ? "light" : "dark"));
-  topbar.append(el("div", { class: "pill-group glass" }, brand, el("span", { class: "sep" }), buildLabNav("text")), el("div", { class: "pill-group glass" }, themeBtn));
+  const topbar = buildUnifiedHeader("text", [themeBtn]);
 
-  const tabs = el("div", { class: "export-tabs", role: "tablist" });
-  const body = el("div", { style: "display:flex;flex-direction:column;gap:16px" });
+  const dock = el("nav", { class: "lab-dock glass", "aria-label": "Text tools" });
+  const stageBox = el("div", { class: "text-stage-box" });
+  const telemetryLeft = el("span", {}, "TEXT LAB · ASCII BANNER");
+  const telemetryRight = el("span", {}, "18 FONTS · LOCAL");
+  const stage = el(
+    "main",
+    { class: "lab-stage" },
+    el("div", { class: "plate", style: "width:min(980px,100%);height:100%" }, el("div", { class: "telemetry-row" }, telemetryLeft, telemetryRight), stageBox),
+  );
+  const panelScroll = el("div", { class: "panel-scroll" });
+  const panel = el("aside", { class: "lab-panel glass", "aria-label": "Text tool controls" }, panelScroll);
 
   const defs: [typeof activeTool, string][] = [
-    ["banner", "ASCII Banner"],
+    ["banner", "Banner"],
     ["spinners", "Spinners"],
-    ["decorate", "Frames & Box"],
-    ["animate", "Live Motion"],
-    ["faces", "Text Faces"],
+    ["decorate", "Frames"],
+    ["animate", "Motion"],
+    ["faces", "Faces"],
     ["glitch", "Glitch"],
-    ["blur", "Blur & Veil"],
+    ["blur", "Blur"],
     ["censor", "Censor"],
-    ["style", "Unicode Fonts"],
+    ["style", "Unicode"],
   ];
 
   const renderTool = () => {
     clearInterval(cleanupTimer);
-    body.innerHTML = "";
-    [...tabs.children].forEach((b, i) => b.classList.toggle("active", defs[i]![0] === activeTool));
+    stageBox.innerHTML = "";
+    panelScroll.innerHTML = "";
+    dock.querySelectorAll<HTMLButtonElement>("[data-tool]").forEach((b) => b.classList.toggle("active", b.dataset.tool === activeTool));
+    const curLabel = defs.find(([id]) => id === activeTool)?.[1] ?? activeTool;
+    scrambleText(telemetryLeft, `TEXT LAB · ${curLabel}`.toUpperCase(), 200);
+
+    const setPanel = (...sections: HTMLElement[]) => panelScroll.append(...sections);
+    const makeSec = (title: string, ...children: (Node | string | null | undefined | false)[]) =>
+      el("section", { class: "panel-section" }, el("div", { class: "section-head" }, el("span", { class: "section-title" }, title)), ...children);
 
     if (activeTool === "banner") {
       let text = "MEZZO";
       let fontName = "ANSI Shadow";
       let themeIdx = 0;
       let frameIdx = 0;
-      const stage = el("div", { class: "banner-stage" });
+      const stageInner = el("div", { class: "banner-stage" });
       const out = el("pre");
-      stage.append(out);
+      stageInner.append(out);
       const gallery = el("div", { class: "font-gallery" });
 
       const draw = () => {
@@ -340,8 +354,9 @@ function build() {
         try { art = figlet.textSync(text || " ", { font: fontName }); } catch { art = text; }
         art = wrapBannerFrame(art, frameIdx);
         out.textContent = art;
-        stage.style.background = th.bg;
+        stageInner.style.background = th.bg;
         out.style.color = th.fg;
+        telemetryRight.textContent = `${fontName.toUpperCase()} · LOCAL`;
       };
       const drawGallery = () => {
         gallery.innerHTML = "";
@@ -350,12 +365,7 @@ function build() {
           let preview = "";
           try { preview = figlet.textSync(sampleWord, { font: n }); } catch { preview = sampleWord; }
           const card = el("button", { type: "button", class: `font-card${n === fontName ? " active" : ""}` }, el("span", { class: "ctrl-label" }, n), el("pre", {}, preview));
-          card.addEventListener("click", () => {
-            fontName = n;
-            sel.value = n;
-            draw();
-            drawGallery();
-          });
+          card.addEventListener("click", () => { fontName = n; sel.value = n; draw(); drawGallery(); });
           gallery.append(card);
         });
       };
@@ -369,7 +379,7 @@ function build() {
       FRAME_STYLES.forEach((n, i) => frameSel.append(el("option", { value: i, selected: i === frameIdx }, n)));
       frameSel.addEventListener("change", () => { frameIdx = Number(frameSel.value); draw(); });
 
-      const stockGrid = el("div", { class: "stock-grid", style: "margin-bottom:4px" });
+      const stockGrid = el("div", { class: "stock-grid", style: "margin-bottom:0" });
       BANNER_THEMES.forEach((th, i) => {
         const b = el("button", { type: "button", class: `stock-btn${i === themeIdx ? " active" : ""}` }, el("span", { class: "stock-swatch", style: `background:linear-gradient(135deg,${th.bg} 50%,${th.fg} 50%)` }), th.name);
         b.addEventListener("click", () => {
@@ -384,33 +394,26 @@ function build() {
       copyBtn.addEventListener("click", (e) => copyText(out.textContent ?? "", "Banner copied", e));
       const mdBtn = el("button", { type: "button", class: "btn pill" }, "Copy Markdown");
       mdBtn.addEventListener("click", (e) => copyText(`\`\`\`\n${out.textContent ?? ""}\n\`\`\``, "Markdown copied", e));
-      const pngBtn = el("button", { type: "button", class: "btn pill" }, icon("download"), "PNG");
+      const pngBtn = el("button", { type: "button", class: "btn pill" }, "PNG");
       pngBtn.addEventListener("click", () => { const th = BANNER_THEMES[themeIdx]!; downloadBannerPng(out.textContent ?? "", th.fg, th.bg); });
       const svgBtn = el("button", { type: "button", class: "btn pill" }, "SVG");
       svgBtn.addEventListener("click", () => { const th = BANNER_THEMES[themeIdx]!; downloadBannerSvg(out.textContent ?? "", th.fg, th.bg); });
       const txtBtn = el("button", { type: "button", class: "btn pill" }, "TXT");
       txtBtn.addEventListener("click", () => downloadBlob(new Blob([out.textContent ?? ""], { type: "text/plain" }), "mezzo-banner.txt"));
 
-      const side = el(
-        "div",
-        { class: "tools-card glass" },
-        el("div", { class: "ctrl" }, el("span", { class: "ctrl-label" }, "Text"), input),
-        el("div", { class: "ctrl" }, el("span", { class: "ctrl-label" }, "Theme"), stockGrid),
-        el("div", { class: "ctrl" }, el("span", { class: "ctrl-label" }, "Font (18)"), sel),
-        el("div", { class: "ctrl" }, el("span", { class: "ctrl-label" }, "Frame"), frameSel),
-        el("div", { style: "display:flex;flex-direction:column;gap:8px;margin-top:4px" }, copyBtn, mdBtn, el("div", { style: "display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px" }, pngBtn, svgBtn, txtBtn)),
-      );
       draw();
       drawGallery();
-      body.append(
-        el("div", { class: "tools-layout" }, el("div", { class: "tools-card glass" }, stage), side),
-        el("div", { class: "ctrl-label", style: "padding:4px 2px 0" }, "Live font specimen — click any to switch"),
-        gallery,
+      stageBox.append(stageInner, el("div", { class: "ctrl-label", style: "padding:2px 2px 0" }, "Font specimen — click any to switch"), gallery);
+      setPanel(
+        makeSec("Banner", el("div", { class: "controls" }, el("div", { class: "ctrl" }, el("span", { class: "ctrl-label" }, "Text"), input), el("div", { class: "ctrl" }, el("span", { class: "ctrl-label" }, "Font (18)"), sel), el("div", { class: "ctrl" }, el("span", { class: "ctrl-label" }, "Frame"), frameSel))),
+        makeSec("Theme", stockGrid),
+        makeSec("Export", el("div", { style: "display:flex;flex-direction:column;gap:8px" }, copyBtn, mdBtn, el("div", { style: "display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px" }, pngBtn, svgBtn, txtBtn))),
       );
       return;
     }
 
     if (activeTool === "spinners") {
+      telemetryRight.textContent = "12 SPINNERS · 8 DIVIDERS";
       const sGrid = el("div", { class: "spinner-grid" });
       const nodes: { el: HTMLElement; frames: string[] }[] = [];
       SPINNERS.forEach(([name, frames]) => {
@@ -421,25 +424,20 @@ function build() {
         sGrid.append(card);
       });
       let tick = 0;
-      cleanupTimer = window.setInterval(() => {
-        tick++;
-        nodes.forEach((n) => (n.el.textContent = n.frames[tick % n.frames.length]!));
-      }, 110);
-
+      cleanupTimer = window.setInterval(() => { tick++; nodes.forEach((n) => (n.el.textContent = n.frames[tick % n.frames.length]!)); }, 110);
       const dGrid = el("div", { class: "decor-grid" });
       DIVIDERS.forEach(([name, line]) => {
         const card = el("button", { type: "button", class: "decor-card" }, el("span", { class: "ctrl-label" }, name), el("pre", {}, line));
         card.addEventListener("click", (e) => copyText(line, `Copied ${name}`, e));
         dGrid.append(card);
       });
-      body.append(
-        el("div", { class: "tools-card glass" }, el("div", { class: "section-title" }, "Animated terminal spinners (click to copy JSON frames)"), sGrid),
-        el("div", { class: "tools-card glass" }, el("div", { class: "section-title" }, "ASCII dividers"), dGrid),
-      );
+      stageBox.append(sGrid, dGrid);
+      setPanel(makeSec("About", el("p", { class: "section-sub", style: "margin:0" }, "Click any spinner to copy its JSON frame array for CLIs or terminal UIs. Click any divider to copy plain text.")));
       return;
     }
 
     if (activeTool === "decorate") {
+      telemetryRight.textContent = "8 BOX STYLES";
       let text = "Mezzo Studio";
       const grid = el("div", { class: "decor-grid" });
       const draw = () => {
@@ -450,34 +448,28 @@ function build() {
           grid.append(card);
         });
       };
-      const input = el("input", { type: "text", class: "text-input", value: text, placeholder: "Type text to frame…" }) as HTMLInputElement;
+      const input = el("input", { type: "text", class: "text-input", value: text }) as HTMLInputElement;
       input.addEventListener("input", () => { text = input.value; draw(); });
       draw();
-      body.append(el("div", { class: "tools-card glass" }, el("div", { class: "ctrl" }, el("span", { class: "ctrl-label" }, "Input text"), input), grid));
+      stageBox.append(grid);
+      setPanel(makeSec("Input", el("div", { class: "ctrl" }, el("span", { class: "ctrl-label" }, "Text"), input)));
       return;
     }
 
     if (activeTool === "animate") {
+      telemetryRight.textContent = "LIVE PREVIEW";
       let text = "LOCAL. FAST. ZERO WATERMARKS.";
       let mode = 0;
-      const stage = el("div", { class: "anim-stage" });
+      const stageInner = el("div", { class: "anim-stage" });
       const runAnim = () => {
         clearInterval(cleanupTimer);
-        if (mode === 0) scrambleText(stage, text, 650);
+        if (mode === 0) scrambleText(stageInner, text, 650);
         else if (mode === 1) {
-          let i = 0;
-          stage.textContent = "";
-          cleanupTimer = window.setInterval(() => {
-            i++;
-            stage.textContent = text.slice(0, i) + (i < text.length ? "▌" : "");
-            if (i >= text.length) clearInterval(cleanupTimer);
-          }, 55);
+          let i = 0; stageInner.textContent = "";
+          cleanupTimer = window.setInterval(() => { i++; stageInner.textContent = text.slice(0, i) + (i < text.length ? "▌" : ""); if (i >= text.length) clearInterval(cleanupTimer); }, 55);
         } else {
           let t = 0;
-          cleanupTimer = window.setInterval(() => {
-            t += 0.25;
-            stage.innerHTML = [...text].map((ch, i) => `<span style="display:inline-block;transform:translateY(${(Math.sin(t + i * 0.45) * 6).toFixed(1)}px)">${ch === " " ? "&nbsp;" : ch}</span>`).join("");
-          }, 40);
+          cleanupTimer = window.setInterval(() => { t += 0.25; stageInner.innerHTML = [...text].map((ch, i) => `<span style="display:inline-block;transform:translateY(${(Math.sin(t + i * 0.45) * 6).toFixed(1)}px)">${ch === " " ? "&nbsp;" : ch}</span>`).join(""); }, 40);
         }
       };
       const input = el("input", { type: "text", class: "text-input", value: text }) as HTMLInputElement;
@@ -488,11 +480,13 @@ function build() {
       const replay = el("button", { type: "button", class: "btn primary pill" }, icon("rotate"), "Replay");
       replay.addEventListener("click", runAnim);
       runAnim();
-      body.append(el("div", { class: "tools-layout" }, el("div", { class: "tools-card glass" }, stage), el("div", { class: "tools-card glass" }, el("div", { class: "ctrl" }, el("span", { class: "ctrl-label" }, "Message"), input), el("div", { class: "ctrl" }, el("span", { class: "ctrl-label" }, "Animation"), sel), replay)));
+      stageBox.append(el("div", { class: "text-stage-card glass" }, stageInner));
+      setPanel(makeSec("Motion", el("div", { class: "controls" }, el("div", { class: "ctrl" }, el("span", { class: "ctrl-label" }, "Message"), input), el("div", { class: "ctrl" }, el("span", { class: "ctrl-label" }, "Style"), sel), replay)));
       return;
     }
 
     if (activeTool === "faces") {
+      telemetryRight.textContent = "32 FACES & SYMBOLS";
       FACES.forEach((group) => {
         const grid = el("div", { class: "faces-grid" });
         group.items.forEach(([name, glyph]) => {
@@ -500,21 +494,22 @@ function build() {
           btn.addEventListener("click", (e) => copyText(glyph, `Copied ${name}`, e));
           grid.append(btn);
         });
-        body.append(el("div", { class: "tools-card glass" }, el("div", { class: "section-title" }, group.group), grid));
+        stageBox.append(el("div", { class: "text-stage-card glass" }, el("div", { class: "section-title" }, group.group), grid));
       });
+      setPanel(makeSec("Text Faces", el("p", { class: "section-sub", style: "margin:0" }, "Click any kaomoji or symbol to copy instantly.")));
       return;
     }
 
     if (activeTool === "glitch") {
+      telemetryRight.textContent = "ZALGO DIACRITICS";
       let text = "Signal lost in static";
       let amount = 4;
       let upOn = true, midOn = true, downOn = true;
       let seed = 1;
-      const out = el("pre", { class: "ascii-out", style: "white-space:pre-wrap;min-height:140px;font-size:18px;line-height:2.2" });
+      const out = el("pre", { class: "ascii-out", style: "white-space:pre-wrap;min-height:240px;font-size:20px;line-height:2.2" });
       const draw = () => (out.textContent = zalgo(text, amount, upOn, midOn, downOn, seed));
       const input = el("textarea", { class: "text-input", rows: 3 }) as HTMLTextAreaElement;
-      input.value = text;
-      input.addEventListener("input", () => { text = input.value; draw(); });
+      input.value = text; input.addEventListener("input", () => { text = input.value; draw(); });
       const aVal = el("span", { class: "ctrl-val" }, String(amount));
       const aRange = el("input", { type: "range", min: 1, max: 14, value: amount }) as HTMLInputElement;
       aRange.addEventListener("input", () => { amount = Number(aRange.value); aVal.textContent = String(amount); draw(); });
@@ -534,19 +529,20 @@ function build() {
       const copyBtn = el("button", { type: "button", class: "btn primary pill" }, icon("copy"), "Copy text");
       copyBtn.addEventListener("click", (e) => copyText(out.textContent ?? "", "Glitch text copied", e));
       draw();
-      body.append(el("div", { class: "tools-layout" }, el("div", { class: "tools-card glass" }, el("div", { class: "ctrl" }, el("span", { class: "ctrl-label" }, "Input"), input), out), el("div", { class: "tools-card glass" }, presets, el("div", { class: "ctrl" }, el("div", { class: "ctrl-row" }, el("span", { class: "ctrl-label" }, "Intensity"), aVal), aRange), mkToggle("Above marks", upOn, (v) => (upOn = v)), mkToggle("Middle marks", midOn, (v) => (midOn = v)), mkToggle("Below marks", downOn, (v) => (downOn = v)), reroll, copyBtn)));
+      stageBox.append(el("div", { class: "text-stage-card glass" }, out));
+      setPanel(makeSec("Glitch", el("div", { class: "controls" }, input, presets, el("div", { class: "ctrl" }, el("div", { class: "ctrl-row" }, el("span", { class: "ctrl-label" }, "Intensity"), aVal), aRange), mkToggle("Above marks", upOn, (v) => (upOn = v)), mkToggle("Middle marks", midOn, (v) => (midOn = v)), mkToggle("Below marks", downOn, (v) => (downOn = v)), reroll, copyBtn)));
       return;
     }
 
     if (activeTool === "blur") {
+      telemetryRight.textContent = "4 VEIL MODES";
       let text = "Keep this message hazy until decoded.";
       let mode = 0;
       let strength = 3;
-      const out = el("pre", { class: "ascii-out", style: "white-space:pre-wrap;min-height:140px;font-size:18px;line-height:1.8" });
+      const out = el("pre", { class: "ascii-out", style: "white-space:pre-wrap;min-height:220px;font-size:20px;line-height:1.8" });
       const draw = () => (out.textContent = blurText(text, mode, strength));
       const input = el("textarea", { class: "text-input", rows: 3 }) as HTMLTextAreaElement;
-      input.value = text;
-      input.addEventListener("input", () => { text = input.value; draw(); });
+      input.value = text; input.addEventListener("input", () => { text = input.value; draw(); });
       const sel = el("select", { class: "select" }) as HTMLSelectElement;
       ["Combining haze", "Shade blocks", "Dotted veil", "Spoiler tag"].forEach((n, i) => sel.append(el("option", { value: i }, n)));
       sel.addEventListener("change", () => { mode = Number(sel.value); draw(); });
@@ -556,20 +552,21 @@ function build() {
       const copyBtn = el("button", { type: "button", class: "btn primary pill" }, icon("copy"), "Copy text");
       copyBtn.addEventListener("click", (e) => copyText(out.textContent ?? "", "Copied", e));
       draw();
-      body.append(el("div", { class: "tools-layout" }, el("div", { class: "tools-card glass" }, el("div", { class: "ctrl" }, el("span", { class: "ctrl-label" }, "Input"), input), out), el("div", { class: "tools-card glass" }, el("div", { class: "ctrl" }, el("span", { class: "ctrl-label" }, "Style"), sel), el("div", { class: "ctrl" }, el("div", { class: "ctrl-row" }, el("span", { class: "ctrl-label" }, "Strength"), sVal), sRange), copyBtn)));
+      stageBox.append(el("div", { class: "text-stage-card glass" }, out));
+      setPanel(makeSec("Blur & Veil", el("div", { class: "controls" }, input, sel, el("div", { class: "ctrl" }, el("div", { class: "ctrl-row" }, el("span", { class: "ctrl-label" }, "Strength"), sVal), sRange), copyBtn)));
       return;
     }
 
     if (activeTool === "censor") {
+      telemetryRight.textContent = "REDACTION";
       let text = "Project Mezzo ships locally with zero accounts.";
       let glyph = "█";
       let mode = 0;
       let seed = 3;
-      const out = el("pre", { class: "ascii-out", style: "white-space:pre-wrap;min-height:140px;font-size:18px;line-height:1.7" });
+      const out = el("pre", { class: "ascii-out", style: "white-space:pre-wrap;min-height:220px;font-size:20px;line-height:1.7" });
       const draw = () => (out.textContent = censorText(text, glyph, mode, seed));
       const input = el("textarea", { class: "text-input", rows: 3 }) as HTMLTextAreaElement;
-      input.value = text;
-      input.addEventListener("input", () => { text = input.value; draw(); });
+      input.value = text; input.addEventListener("input", () => { text = input.value; draw(); });
       const gSel = el("select", { class: "select" }) as HTMLSelectElement;
       [["Solid block (█)", "█"], ["Dark shade (▓)", "▓"], ["Light shade (░)", "░"], ["Barcode (▌)", "▌"], ["Asterisk (*)", "*"], ["X mark (X)", "X"]].forEach(([l, v]) => gSel.append(el("option", { value: v }, l)));
       gSel.addEventListener("change", () => { glyph = gSel.value; draw(); });
@@ -581,11 +578,13 @@ function build() {
       const copyBtn = el("button", { type: "button", class: "btn primary pill" }, icon("copy"), "Copy text");
       copyBtn.addEventListener("click", (e) => copyText(out.textContent ?? "", "Redacted text copied", e));
       draw();
-      body.append(el("div", { class: "tools-layout" }, el("div", { class: "tools-card glass" }, el("div", { class: "ctrl" }, el("span", { class: "ctrl-label" }, "Input"), input), out), el("div", { class: "tools-card glass" }, el("div", { class: "ctrl" }, el("span", { class: "ctrl-label" }, "Character"), gSel), el("div", { class: "ctrl" }, el("span", { class: "ctrl-label" }, "Pattern"), mSel), reroll, copyBtn)));
+      stageBox.append(el("div", { class: "text-stage-card glass" }, out));
+      setPanel(makeSec("Censor", el("div", { class: "controls" }, input, gSel, mSel, reroll, copyBtn)));
       return;
     }
 
     if (activeTool === "style") {
+      telemetryRight.textContent = "16 UNICODE FONTS";
       let text = "Mezzo Studio 2026";
       const list = el("div", { class: "variant-list" });
       const draw = () => {
@@ -596,29 +595,23 @@ function build() {
           list.append(el("div", { class: "variant-row" }, el("div", { style: "min-width:0;flex:1" }, el("div", { class: "variant-label" }, label), el("div", { class: "variant-text" }, converted)), btn));
         });
       };
-      const input = el("input", { type: "text", class: "text-input", value: text, placeholder: "Type anything…" }) as HTMLInputElement;
+      const input = el("input", { type: "text", class: "text-input", value: text }) as HTMLInputElement;
       input.addEventListener("input", () => { text = input.value; draw(); });
       draw();
-      body.append(el("div", { class: "tools-card glass" }, el("div", { class: "ctrl" }, el("span", { class: "ctrl-label" }, "Input text"), input), list));
+      stageBox.append(el("div", { class: "text-stage-card glass" }, list));
+      setPanel(makeSec("Input", el("div", { class: "ctrl" }, el("span", { class: "ctrl-label" }, "Text"), input)));
     }
   };
 
   defs.forEach(([id, label]) => {
-    const b = el("button", { type: "button", role: "tab" }, label);
+    const b = el("button", { type: "button", class: `dock-quick${id === activeTool ? " active" : ""}`, "data-tool": id }, label);
     b.addEventListener("click", () => { activeTool = id; renderTool(); });
-    tabs.append(b);
+    dock.append(b);
   });
 
-  const shell = el(
-    "main",
-    { class: "tools-shell" },
-    el("div", { class: "tools-hero" }, el("h1", {}, "Text Lab"), el("p", {}, "ASCII banners with frames & themes, animated spinners, Unicode fonts, box decorators, glitch, redaction, and live motion previews.")),
-    tabs,
-    body,
-  );
-
-  root.append(topbar, shell);
-  attachSpotlight(shell, ".tools-card, .face-btn, .font-card, .spinner-card, .decor-card");
+  root.append(topbar, stage, panel, dock);
+  attachDockMagnify(dock);
+  attachSpotlight(stageBox, ".text-stage-card, .face-btn, .font-card, .spinner-card, .decor-card");
   applyTheme(theme);
   renderTool();
 }

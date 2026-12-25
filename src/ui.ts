@@ -37,6 +37,15 @@ export function buildLabNav(active: LabRoute): HTMLElement {
   return wrap;
 }
 
+export function buildUnifiedHeader(active: LabRoute, rightItems: (Node | string | null | undefined | false)[]): HTMLElement {
+  const brand = el("a", { href: "/", class: "brand", "aria-label": "Mezzo" }, el("span", { class: "brand-dot" }), el("span", {}, "Mezzo"));
+  const nav = buildLabNav(active);
+  nav.classList.add("desktop-only");
+  const leftPill = el("div", { class: "pill-group glass" }, brand, el("span", { class: "sep desktop-only" }), nav);
+  const rightPill = el("div", { class: "pill-group glass" }, ...rightItems);
+  return el("header", { class: "topbar" }, leftPill, rightPill);
+}
+
 export function icon(name: IconName | "arrowsX"): HTMLElement {
   const wrap = document.createElement("span");
   wrap.className = "ico";
