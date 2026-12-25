@@ -29,7 +29,7 @@ const RATIOS: [string, number, number][] = [
   ["Header 3:1", 1500, 500],
 ];
 
-type BgMode = "mesh" | "gradient" | "clouds" | "dunes" | "ripples" | "cells";
+type BgMode = "mesh" | "gradient" | "clouds" | "dunes" | "ripples" | "cells" | "quiet";
 const MODES: [BgMode, string][] = [
   ["mesh", "Soft Mesh"],
   ["gradient", "Gradient"],
@@ -37,9 +37,10 @@ const MODES: [BgMode, string][] = [
   ["dunes", "Dunes"],
   ["ripples", "Ripples"],
   ["cells", "Voronoi"],
+  ["quiet", "Glyphs"],
 ];
 
-const DITHER_OPTS = ["Off", "Bayer 4×4", "Bayer 8×8", "Blue noise", "Atkinson"];
+const DITHER_OPTS = ["Off", "Dither (Bayer 8×8)", "Halftone (Rounded)", "Scanlines (Ink Split)", "ASCII (5×7 Glyphs)"];
 const GLASS_OPTS = ["Off", "Frosted", "Fluted", "Hammered"];
 
 const root = document.getElementById("bg-app")!;
@@ -96,13 +97,19 @@ function currentJob(): { generator: Layer; layers: Layer[] } {
   if (mode === "dunes") Object.assign(gParams, { layers: 8, rough: warp * 0.7, sun: true, seed });
   if (mode === "ripples") Object.assign(gParams, { count: 4, wave: Math.max(20, scale * 0.55), seed });
   if (mode === "cells") Object.assign(gParams, { size: Math.max(40, scale * 1.1), look: 0, seed });
+  if (mode === "quiet") Object.assign(gParams, { unit: Math.max(1.2, scale / 62), density: Math.max(10, Math.min(60, warp * 0.65)), clearing: 38, ink: pal[3]!, bgCol: pal[0]!, seed });
 
   const generator = createLayer(mode, { p: gParams });
   const layers: Layer[] = [];
   if (glassIdx > 0) layers.push(createLayer("glass", { p: { kind: glassIdx === 1 ? 0 : glassIdx === 2 ? 1 : 3 } }));
-  if (ditherIdx > 0) {
-    const algoMap = [0, 1, 2, 10, 12];
-    layers.push(createLayer("dither", { opacity: 80, p: { algo: algoMap[ditherIdx]!, size: 2.5, colors: 0, pal } }));
+  if (ditherIdx === 1) {
+    layers.push(createLayer("dither", { p: { unit: 2.5, contrast: 58, curve: 1.06, pull: 30, recede: 7, paperCol: pal[0]! } }));
+  } else if (ditherIdx === 2) {
+    layers.push(createLayer("halftone", { p: { pitch: 7, floor_: 12, most: 62, push: 2.2, recede: 7, paperCol: pal[0]! } }));
+  } else if (ditherIdx === 3) {
+    layers.push(createLayer("scanlines", { p: { period: 4, band: 55, soft: 25, push: 2.2, recede: 7, paperCol: pal[0]! } }));
+  } else if (ditherIdx === 4) {
+    layers.push(createLayer("z_ascii", { p: { unit: 1.5, thresh: 10, gamma: 0.8, mix_: 52, vivid: 55, lift: 22, ground: 30, light: palIdx === 10, paperCol: pal[0]! } }));
   }
   if (vignette > 0) layers.push(createLayer("vignette", { p: { amount: vignette, size: 42, soft: 72 } }));
   if (grain > 0) layers.push(createLayer("grain", { p: { amount: grain, size: 1.5 } }));
@@ -207,7 +214,7 @@ function renderPanel() {
     ),
   );
   const dSel = el("select", { class: "select" }) as HTMLSelectElement;
-  DITHER_OPTS.forEach((n, i) => dSel.append(el("option", { value: i, selected: i === ditherIdx }, `Dither: ${n}`)));
+  DITHER_OPTS.forEach((n, i) => dSel.append(el("option", { value: i, selected: i === ditherIdx }, `Effect: ${n}`)));
   dSel.addEventListener("change", () => (ditherIdx = Number(dSel.value)));
   const gSel = el("select", { class: "select" }) as HTMLSelectElement;
   GLASS_OPTS.forEach((n, i) => gSel.append(el("option", { value: i, selected: i === glassIdx }, `Glass: ${n}`)));

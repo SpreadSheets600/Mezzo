@@ -184,7 +184,7 @@ export function exportTextArt(
   const ramp =
     primary?.fx === "typeset"
       ? [...((p.text as string) || "MEZZO ")].slice(0, 80)
-      : rampOf(primary?.fx === "ascii" || primary?.fx === "keycaps" ? rampText(p) : " .:-=+*#%@", Number(p.font ?? 0), p.bold === false ? 400 : 700);
+      : rampOf((primary?.fx === "ascii" && p.ramp !== undefined) || primary?.fx === "keycaps" ? rampText(p) : " .:-=+*#%@", Number(p.font ?? 0), p.bold === false ? 400 : 700);
   const bg = (p.bgCol as string) || "#0b0b0d";
   const fg = (p.inkCol as string) || "#f2efe9";
   const singleInk = p.ink === 1;
@@ -232,7 +232,7 @@ export function exportSvg(renderer: Renderer, media: LoadedMedia | null, state: 
     const tRows = Math.max(10, Math.round(cols * aspect * 0.6));
     const tData = sampleSourceGrid(renderer, media, state, cols, tRows, phase);
     const chH = H / tRows;
-    const ramp = rampOf(primary.fx === "ascii" ? rampText(p) : " .:-=+*#%@", Number(p.font ?? 0), p.bold === false ? 400 : 700);
+    const ramp = rampOf(primary.fx === "ascii" && p.ramp !== undefined ? rampText(p) : " .:-=+*#%@", Number(p.font ?? 0), p.bold === false ? 400 : 700);
     parts.push(`<g font-family="JetBrains Mono, ui-monospace, monospace" font-size="${(chH * 0.92).toFixed(2)}" text-anchor="middle" dominant-baseline="central">`);
     for (let y = 0; y < tRows; y++) {
       for (let x = 0; x < cols; x++) {

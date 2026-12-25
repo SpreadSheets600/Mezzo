@@ -42,11 +42,6 @@ export const signal: Record<string, Effect> = {
     params: { amount: R("Curve", 0, 100, 40), edge: R("Dark edge", 0, 100, 50), back: C("Surround", "#000000") },
     glsl: `vec4 fx(vec2 uv){ vec2 d=uv*2.-1.; float C=u_amount/100.*.35; d*=1.+C*dot(d.yx,d.yx)*vec2(.6,.8); d/=1.+C*.55; vec2 u=d*.5+.5; vec2 e=smoothstep(vec2(0),vec2(.005),min(u,1.-u)); vec4 s=M(u,1.); s.rgb*=1.-u_edge/100.*pow(sat(dot(d,d)*.5),2.); return mix(vec4(u_back,1),s,e.x*e.y); }`,
   },
-  scanlines: {
-    id: "scanlines",
-    params: { size: R("Spacing", 2, 40, 6, 0.5), width: R("Thickness", 5, 95, 45), amount: R("Strength", 0, 100, 50), angle: R("Angle", 0, 90, 0), col: C("Colour", "#000000"), ...MOTION() },
-    glsl: `vec4 fx(vec2 uv){ vec4 s=T(uv); float y=(rot(radians(u_angle))*P(uv)).y/u_size+(u_motion>0.?ph*ceil(u_motion/12.):0.); float k=cover((abs(fract(y)-.5)-u_width/200.)*u_size); return vec4(mix(s.rgb,u_col*s.a,k*u_amount/100.),s.a); }`,
-  },
   scanimate: {
     id: "scanimate",
     params: { size: R("Line spacing", 3, 40, 8, 0.5), shift: R("Displace", 0, 200, 70), col: C("Beam", "#7dffb0"), tint: R("Picture colour", 0, 100, 0), glow: R("Glow", 0, 100, 50), ...MOTION() },

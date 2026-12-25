@@ -6,13 +6,6 @@ export const KUWAHARA = `vec3 kuwa(vec2 uv,float r){ vec3 best=vec3(0); float bv
   for(int i=0;i<4;i++)for(int j=-1;j<2;j++){ if(i==0&&j!=0)continue; vec3 c=textureLod(tex,uv+(d*float(i)+t*float(j)*float(i)*.42)*e,lod).rgb; m+=c;q+=c*c;w+=1.; } m/=w;q=abs(q/w-m*m); float v_=q.r+q.g+q.b; if(v_<bv){bv=v_;best=m;} } return best; }\n`;
 
 export const print: Record<string, Effect> = {
-  halftone: {
-    id: "halftone",
-    params: { size: R("Dot pitch", 3, 40, 9, 0.5), angle: R("Angle", 0, 90, 45), shape: S("Dot", ["Round", "Square", "Line", "Diamond", "Ring"]), soft: R("Softness", 0, 100, 0), ...TONE(0, 20), ...INK({ ink: 1, inkCol: "#17161a", bgCol: "#f3efe6" }), ...MOTION() },
-    glsl: `vec4 fx(vec2 uv){ mat2 m=rot(radians(u_angle)); vec2 p=m*P(uv)/u_size,best=vec2(9,0); vec3 col=T(uv).rgb; float A=T(uv).a;
-      for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){ vec2 id=floor(p)+vec2(x,y),f=p-id-.5; vec4 s=M(Q((id+.5)*u_size*m),u_size*.8); float l=1.-sat(tone(lum(s.rgb))+drift(id)),r=sqrt(l)*.72; float d=u_shape==0?length(f)-r:u_shape==1?max(abs(f.x),abs(f.y))-r*.75:u_shape==2?abs(f.y)-l*.52:u_shape==3?(abs(f.x)+abs(f.y))*.7071-r*.75:abs(length(f)-r*.7)-r*.22; if(l<.015)d=9.; if(d<best.x){best=vec2(d,l);col=s.rgb;} }
-      float e=max(u_soft/100.*.35,.5/(u_size*px)); return paint(uv,col,smoothstep(e,-e,best.x)*A); }`,
-  },
   cmyk: {
     id: "cmyk",
     params: { size: R("Dot pitch", 3, 40, 10, 0.5), turn: R("Rotate screens", 0, 90, 0), shift: R("Misregister", 0, 12, 0, 0.5), black: R("Black ink", 0, 100, 80), strength: R("Ink strength", 50, 150, 100), paper: C("Paper", "#faf7ef"), ...MOTION() },

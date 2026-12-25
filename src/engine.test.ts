@@ -74,8 +74,8 @@ test("gifFrameIndex loops accurately across per-frame delays", () => {
 });
 
 test("defaults clones cleanly without sharing mutable arrays", () => {
-  const a = defaults(effects.dither!);
-  const b = defaults(effects.dither!);
+  const a = defaults(effects.thermal!);
+  const b = defaults(effects.thermal!);
   (a.pal as string[]).push("#123456");
   expect((b.pal as string[]).length).toBeLessThan((a.pal as string[]).length);
 });

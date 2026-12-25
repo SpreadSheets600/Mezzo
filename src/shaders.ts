@@ -21,8 +21,11 @@ const PALETTES: { name: string; colors: string[] }[] = [
 const POST_FX: [string, string, Values?][] = [
   ["none", "Clean"],
   ["ascii", "ASCII", { size: 13, ramp: 2, ink: 0, bg: 0, bgCol: "#090809", bri: 6, con: 18 }],
-  ["dither", "Dither", { algo: 2, size: 3 }],
-  ["halftone", "Halftone", { size: 10, ink: 0, bg: 0, bgCol: "#0b0b0c" }],
+  ["z_ascii", "Glyph Tint", { unit: 1.6, mix_: 58, vivid: 55 }],
+  ["dither", "Dither", { unit: 2.5, contrast: 58, recede: 7 }],
+  ["halftone", "Halftone", { pitch: 7, push: 2.2, recede: 7 }],
+  ["scanlines", "Scanlines", { period: 4, band: 55, soft: 25 }],
+  ["decode", "Decode", { progress: 62, band: 34, unit: 2.4, motion: 55 }],
   ["pixel", "Pixel", { size: 12, levels: 8 }],
   ["glass", "Glass", { kind: 1 }],
   ["crt", "CRT"],
@@ -47,6 +50,7 @@ const COMBOS: { name: string; src: string; post: string; pal?: number; p?: Value
   { name: "CRT Tunnel", src: "tunnel", post: "crt", pal: 4, p: { motion: 60 } },
   { name: "Mercury Blobs", src: "blobs", post: "chrome", pal: 5, p: { motion: 50 } },
   { name: "Halftone Planet", src: "sphere", post: "halftone", pal: 2, p: { kind: 1, motion: 45 } },
+  { name: "Decode Donut", src: "donut", post: "decode", pal: 4, p: { kind: 2, motion: 55 } },
 ];
 
 const root = document.getElementById("shaders-app")!;

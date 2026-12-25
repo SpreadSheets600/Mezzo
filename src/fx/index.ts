@@ -1,7 +1,6 @@
 import { defaults, type Effect, type Values } from "./def";
 import { ascii } from "./ascii";
 import { pixel } from "./pixel";
-import { dither } from "./dither";
 import { print } from "./print";
 import { geometric } from "./geometric";
 import { glass } from "./glass";
@@ -11,6 +10,7 @@ import { signal } from "./signal";
 import { distort } from "./distort";
 import { finish } from "./finish";
 import { sources } from "./sources";
+import { zeron } from "./zeron";
 import helleboreUrl from "../assets/samples/hellebore.webp";
 import cosmosUrl from "../assets/samples/cosmos.webp";
 import pearlUrl from "../assets/samples/pearl.webp";
@@ -64,7 +64,6 @@ export type EffectMeta = {
 export const effects: Record<string, Effect> = {
   ...ascii,
   ...pixel,
-  dither,
   ...print,
   ...geometric,
   ...glass,
@@ -74,6 +73,7 @@ export const effects: Record<string, Effect> = {
   ...distort,
   ...finish,
   ...sources,
+  ...zeron,
 };
 
 const M = (
@@ -95,6 +95,7 @@ const M = (
 export const META_LIST: EffectMeta[] = [
   // Text & Dots
   M("ascii", "Characters", "Text & Dots", "ascii,text,glyph,terminal,mono,type", "Maps tone and edges onto a character ramp.", { suggested: true }),
+  M("z_ascii", "Glyph Tint", "Text & Dots", "ascii,zeron,wallpaper,bitmap,5x7,alternate,subtle", "Alternate 5x7 bitmap glyphs tinted in the image's own vivid colours over paper.", { suggested: true }),
   M("typeset", "Typeset", "Text & Dots", "ascii,text,words,message,typography", "Repeats your own words shaped by image tone."),
   M("rain", "Signal Rain", "Text & Dots", "ascii,matrix,animated,terminal,code", "Falling glyph columns that reveal the picture."),
   M("keycaps", "Keycaps", "Text & Dots", "ascii,keyboard,3d,grid,retro", "Turns every cell into a lit sculpted keycap."),
@@ -117,10 +118,10 @@ export const META_LIST: EffectMeta[] = [
   M("halfblock", "Half Blocks", "Pixel", "unicode,ansi,terminal,block,retro", "Two vertical tones per cell like a classic terminal."),
 
   // Dither
-  M("dither", "Dither", "Dither", "bayer,floyd,atkinson,stucki,sierra,jarvis,burkes,blue noise,retro,1bit,palette", "17 ordered and error-diffusion dithering algorithms with palettes.", { suggested: true }),
+  M("dither", "Dither", "Dither", "zeron,wallpaper,bayer,8x8,rgb,hue,subtle,background", "Gamut-safe 8x8 Bayer dither that preserves your photo's natural hues.", { suggested: true }),
 
   // Print
-  M("halftone", "Halftone", "Print", "dots,print,screen,newspaper,pop", "Classic angled screen dots for print looks.", { suggested: true }),
+  M("halftone", "Halftone", "Print", "zeron,wallpaper,rounded,dots,ink,background,print", "Rounded-square halftone dots split cleanly between ink and paper.", { suggested: true }),
   M("cmyk", "CMYK Drops", "Print", "print,halftone,offset,ink,dots,color", "Separated cyan, magenta, yellow and black rosette screens."),
   M("riso", "Risograph", "Print", "print,grain,duotone,ink,misregister,zine", "Offset two- or three-ink risograph print with grain.", { suggested: true }),
   M("comic", "Comic", "Print", "ink,cel,poster,outline,pop", "Bold ink contours with flat stepped colour."),
@@ -194,7 +195,8 @@ export const META_LIST: EffectMeta[] = [
   // Signal
   M("crt", "CRT Screen", "Signal", "phosphor,tv,retro,scanline,rgb,monitor", "Aperture grille phosphor dots, scanlines and bloom.", { suggested: true }),
   M("crtcurve", "CRT Curve", "Signal", "barrel,monitor,vignette,retro,tv", "Curved glass tube distortion with dark bezel."),
-  M("scanlines", "Scanlines", "Signal", "tv,video,horizontal,retro,lines", "Interlaced horizontal broadcast scanlines."),
+  M("scanlines", "Scanlines", "Signal", "zeron,wallpaper,soft,scanlines,background,bands", "Soft ink-split horizontal bands that keep midtones rich and luminous."),
+  M("decode", "Decode Reveal", "Signal", "zeron,ascii,transition,glitch,reveal,squircle,5x7", "Superellipse glyph-decode dissolve with animated 5x7 bitmap scramble.", { handles: true }),
   M("scanimate", "Scanimate", "Signal", "analog,video,synth,wave,oscilloscope", "Analog video-synth horizontal wave displacement."),
   M("pixelsort", "Pixel Sort", "Signal", "glitch,streak,melt,data,art", "Sorts bright or dark pixel spans into liquid streaks.", { suggested: true }),
   M("glitch", "Glitch", "Signal", "corrupt,slice,rgb,block,error,digital", "Torn horizontal slices, channel shift and noise."),
@@ -252,6 +254,7 @@ export const META_LIST: EffectMeta[] = [
   M("ripples", "Wave Interference", "Sources", "water,rings,physics,pattern,mono", "Multi-source circular wave interference.", { source: true }),
   M("cells", "Voronoi Cells", "Sources", "cellular,stained,veins,abstract", "Shaded, flat or veined cellular patterns.", { source: true }),
   M("gradient", "Gradient", "Sources", "linear,radial,conic,bars,ramp", "Clean linear, radial, conic or bar ramp.", { source: true }),
+  M("quiet", "Quiet Glyphs", "Sources", "zeron,ascii,background,ambient,clearing,5x7", "Drifting 5x7 bitmap glyph field with an elliptical center clearing.", { source: true }),
   M("solid", "Solid Colour", "Sources", "flat,background,canvas,fill", "Single solid backdrop colour.", { source: true }),
 ];
 
@@ -308,6 +311,15 @@ export const PRESETS: Preset[] = [
     ],
   },
   {
+    id: "zeron-glyph-tint",
+    name: "Vivid Glyph Tint",
+    category: "Text & Dots",
+    tags: ["ascii", "zeron", "wallpaper", "5x7", "alternate"],
+    layers: [
+      { fx: "z_ascii", p: { unit: 1.5, thresh: 10, gamma: 0.8, mix_: 58, vivid: 58, lift: 24, ground: 30, light: false, paperCol: "#0b0a0e" } },
+    ],
+  },
+  {
     id: "braille-print",
     name: "Braille Specimen",
     category: "Text & Dots",
@@ -317,40 +329,40 @@ export const PRESETS: Preset[] = [
     ],
   },
   {
-    id: "atkinson-mac",
-    name: "Classic 1-Bit Mac",
+    id: "obsidian-dither",
+    name: "Obsidian Dither",
     category: "Dither",
-    tags: ["atkinson", "dither", "1bit", "retro"],
+    tags: ["zeron", "dither", "bayer", "8x8", "subtle"],
     layers: [
-      { fx: "dither", p: { algo: 12, size: 2.5, colors: 0, pal: ["#101012", "#f2f0ea"], con: 25, bri: 4 } },
+      { fx: "dither", p: { unit: 2.5, contrast: 58, curve: 1.06, pull: 30, recede: 7, paperCol: "#0b0a0e" } },
     ],
   },
   {
-    id: "gameboy-dither",
-    name: "Pocket Green",
+    id: "crisp-dither",
+    name: "Crisp Bayer 8x8",
     category: "Dither",
-    tags: ["bayer", "dither", "gameboy", "retro"],
+    tags: ["bayer", "dither", "high contrast", "retro"],
     layers: [
-      { fx: "dither", p: { algo: 2, size: 3.5, colors: 0, pal: ["#0f380f", "#306230", "#8bac0f", "#9bbc0f"], con: 22 } },
+      { fx: "dither", p: { unit: 3.5, contrast: 88, curve: 1.12, pull: 25, recede: 4, paperCol: "#0b0a0e" } },
     ],
   },
   {
-    id: "blue-noise-riso",
-    name: "Riso Dither",
+    id: "riso-dither",
+    name: "Grain Dither",
     category: "Dither",
-    tags: ["dither", "risograph", "blue noise", "print"],
+    tags: ["dither", "grain", "print"],
     layers: [
-      { fx: "dither", p: { algo: 10, size: 2.5, colors: 0, pal: ["#1d2b53", "#ff5c57", "#ffd84d", "#f6f2e8"], con: 20 } },
-      { fx: "grain", opacity: 45, p: { amount: 28, size: 1.4 } },
+      { fx: "dither", p: { unit: 2.5, contrast: 65, curve: 1.04, pull: 35, recede: 8, paperCol: "#0b0a0e" } },
+      { fx: "grain", opacity: 40, p: { amount: 24, size: 1.4 } },
     ],
   },
   {
     id: "swiss-halftone",
-    name: "Swiss Dots",
+    name: "Paper Halftone",
     category: "Print",
-    tags: ["halftone", "dots", "poster", "editorial"],
+    tags: ["halftone", "dots", "rounded", "zeron"],
     layers: [
-      { fx: "halftone", p: { size: 10, angle: 45, ink: 1, inkCol: "#141417", bg: 0, bgCol: "#f4f1ea", con: 32 } },
+      { fx: "halftone", p: { pitch: 7, floor_: 12, most: 62, push: 2.2, recede: 7, paperCol: "#0b0a0e" } },
     ],
   },
   {
@@ -474,8 +486,8 @@ export const PRESETS: Preset[] = [
     tags: ["mesh", "gradient", "dither", "shader"],
     sourceFx: { fx: "mesh", p: { motion: 50 } },
     layers: [
-      { fx: "dither", p: { algo: 2, size: 3, colors: 0, pal: ["#0b0c18", "#3a4d7a", "#d9825b", "#f6ebd9"] } },
-      { fx: "grain", opacity: 35, p: { amount: 18, size: 1.5 } },
+      { fx: "dither", p: { unit: 2.5, contrast: 58, curve: 1.06, pull: 30, recede: 7, paperCol: "#0b0a0e" } },
+      { fx: "grain", opacity: 30, p: { amount: 18, size: 1.5 } },
     ],
   },
   {
@@ -485,7 +497,25 @@ export const PRESETS: Preset[] = [
     tags: ["dunes", "halftone", "poster", "shader"],
     sourceFx: { fx: "dunes", p: { motion: 40 } },
     layers: [
-      { fx: "halftone", p: { size: 9, angle: 30, ink: 0, bg: 0, bgCol: "#141022", con: 20 } },
+      { fx: "halftone", p: { pitch: 7, floor_: 12, most: 62, push: 2.2, recede: 7, paperCol: "#0b0a0e" } },
+    ],
+  },
+  {
+    id: "zeron-scanlines",
+    name: "Ink Scanlines",
+    category: "Signal",
+    tags: ["zeron", "scanlines", "bands", "subtle"],
+    layers: [
+      { fx: "scanlines", p: { period: 4, band: 55, soft: 25, push: 2.2, recede: 7, paperCol: "#0b0a0e" } },
+    ],
+  },
+  {
+    id: "zeron-decode",
+    name: "Superellipse Decode",
+    category: "Signal",
+    tags: ["zeron", "decode", "ascii", "reveal", "animated"],
+    layers: [
+      { fx: "decode", p: { progress: 62, band: 34, rag: 28, unit: 2.4, tint: "#ccc7ff", bgCol: "#09090b", motion: 50 } },
     ],
   },
 ];
