@@ -59,6 +59,9 @@ export function dotMask(rgba: Uint8ClampedArray, w: number, h: number, o: DotOpt
   return Uint8Array.from(level, (v, i) => (v > (BAYER4[(Math.floor(i / w) % 4) * 4 + ((i % w) % 4)]! + 0.5) / 16 ? 255 : 0));
 }
 
+/** "Clean up" is set at the default spacing. Bigger cells need a lower limit; scaling by area instead leaves strays. */
+export const cleanCells = (clean: number, gap: number) => (clean * 2.75) / gap;
+
 function makeMask({ p, w, h, px, read }: AuxInput) {
   // Whole pixels only: a fractional grid shows moiré.
   const cell = Math.max(2, Math.round((p.gap as number) * px));
@@ -70,7 +73,7 @@ function makeMask({ p, w, h, px, read }: AuxInput) {
     flip: p.flip as boolean,
     empty: p.empty as number,
     fade: p.fade as number,
-    clean: p.clean as number,
+    clean: cleanCells(p.clean as number, p.gap as number),
   });
   const image = new ImageData(cols, rows);
   mask.forEach((v, i) => image.data.fill(v, i * 4, i * 4 + 4));

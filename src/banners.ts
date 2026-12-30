@@ -25,6 +25,12 @@ const COLOURS: [string, string, string][] = [
   ["Ink on paper", "#2f55a4", "#f2f0e9"],
 ];
 
+const PIXELATION: [string, number][] = [
+  ["Less", 2.75],
+  ["Medium", 5],
+  ["Full", 9],
+];
+
 const DOTS = effects.dotbloom!.params;
 const TEXT = effects.text!.params;
 const FRAMING: Record<string, Param> = {
@@ -159,6 +165,26 @@ function renderPanel() {
   });
   section("Photo", uploadBtn, samples);
 
+  const levels = el("div", { class: "ratio-grid", role: "group", "aria-label": "Pixelation", style: "grid-template-columns:repeat(3,1fr);margin-bottom:12px" });
+  const markLevel = () =>
+    PIXELATION.forEach(([, gap], i) => {
+      levels.children[i]!.classList.toggle("active", dots.gap === gap);
+      levels.children[i]!.setAttribute("aria-pressed", String(dots.gap === gap));
+    });
+  PIXELATION.forEach(([label, gap]) => {
+    const b = el("button", { type: "button", class: "ratio-btn" }, label);
+    b.addEventListener("click", () => {
+      dots.gap = gap;
+      renderPanel();
+      redraw();
+    });
+    levels.append(b);
+  });
+  markLevel();
+  const spacing = controls(DOTS, dots, ["gap"]);
+  spacing.addEventListener("input", markLevel);
+  section("Pixelation", levels, spacing);
+
   const sizes = el("div", { class: "ratio-grid", style: "grid-template-columns:repeat(2,1fr);margin-bottom:12px" });
   SIZES.forEach(([label], i) => {
     const b = el("button", { type: "button", class: `ratio-btn${i === sizeIdx ? " active" : ""}`, "aria-pressed": String(i === sizeIdx) }, label);
@@ -185,7 +211,7 @@ function renderPanel() {
   });
   section("Colour", colours, controls(DOTS, dots, ["dotCol", "backCol"]));
 
-  section("Dots", controls(DOTS, dots, ["pick", "empty", "fade", "clean", "gap", "dot", "flip"]));
+  section("Dots", controls(DOTS, dots, ["pick", "empty", "fade", "clean", "dot", "flip"]));
   section("Text (optional)", controls(TEXT, text, ["text", "font", "size", "cx", "cy", "col"]));
   panelScrollEl.scrollTop = scroll;
 }

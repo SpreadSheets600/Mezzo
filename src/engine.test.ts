@@ -3,7 +3,7 @@ import { defaults } from "./fx/def";
 import { IMAGE_EFFECTS, META, PRESETS, SOURCE_EFFECTS, effects } from "./fx";
 import { fragment } from "./fx/glsl";
 import { curveTable } from "./fx/finish";
-import { dotMask } from "./fx/dotbloom";
+import { cleanCells, dotMask } from "./fx/dotbloom";
 import { decodeRecipe, encodeRecipe, initialState } from "./state";
 import { gifFrameIndex, outputSize } from "./media";
 
@@ -79,6 +79,11 @@ test("defaults clones cleanly without sharing mutable arrays", () => {
   const b = defaults(effects.thermal!);
   (a.pal as string[]).push("#123456");
   expect((b.pal as string[]).length).toBeLessThan((a.pal as string[]).length);
+});
+
+test("clean up asks for fewer cells as dots get bigger", () => {
+  expect(cleanCells(45, 2.75)).toBe(45);
+  expect(cleanCells(45, 11)).toBeCloseTo(11.25);
 });
 
 test("dotMask keeps a bright shape, drops specks and leaves flat pictures empty", () => {

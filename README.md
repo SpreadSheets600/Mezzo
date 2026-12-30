@@ -14,7 +14,7 @@ Five unified workspaces sharing one obsidian darkroom interface, dark and light 
 | **Text Lab** | `/text` | 18 FIGlet ASCII banner fonts with live specimen gallery, frames, themes, animated spinners, box decorators, glitch, blur, censor, text faces, and 16 Unicode fonts. |
 | **Shaders Lab** | `/shaders` | 11 procedural WebGL2 generators (raymarched 3D, metaballs, mesh gradients, clouds, dunes, tunnels, voronoi) piped live through ASCII, dither, halftone, glass, CRT, and more, plus a GLSL code viewer. |
 | **Background Lab** | `/backgrounds` | 4K wallpapers, OG cards, mesh gradients, dunes, ripples, dither textures, glass refraction, film grain, dot/line grids, and CSS copy. |
-| **Banner Studio** | `/banners` | Turns a photo into a clean one-colour dot banner: header, LinkedIn, OG and 16:9 sizes, any two colours, optional text, PNG export. |
+| **Banner Studio** | `/banners` | Turns a photo into a clean one-colour dot banner: header, LinkedIn, OG and 16:9 sizes, any two colours, adjustable pixelation, optional text, PNG export. |
 
 ## Screenshots
 
