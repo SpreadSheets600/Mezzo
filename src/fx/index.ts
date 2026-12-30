@@ -11,6 +11,7 @@ import { distort } from "./distort";
 import { finish } from "./finish";
 import { sources } from "./sources";
 import { zeron } from "./zeron";
+import { dotbloom } from "./dotbloom";
 import helleboreUrl from "../assets/samples/hellebore.webp";
 import cosmosUrl from "../assets/samples/cosmos.webp";
 import pearlUrl from "../assets/samples/pearl.webp";
@@ -74,6 +75,7 @@ export const effects: Record<string, Effect> = {
   ...finish,
   ...sources,
   ...zeron,
+  ...dotbloom,
 };
 
 const M = (
@@ -119,6 +121,7 @@ export const META_LIST: EffectMeta[] = [
 
   // Dither
   M("dither", "Dither", "Dither", "zeron,wallpaper,bayer,8x8,rgb,hue,subtle,background", "Gamut-safe 8x8 Bayer dither that preserves your photo's natural hues.", { suggested: true }),
+  M("dotbloom", "Dot Bloom", "Dither", "bayer,4x4,1-bit,mono,dots,pixel,banner,minimal,flowers", "One colour of Bayer dots on an empty ground, with background noise cleaned away.", { suggested: true }),
 
   // Print
   M("halftone", "Halftone", "Print", "zeron,wallpaper,rounded,dots,ink,background,print", "Rounded-square halftone dots split cleanly between ink and paper.", { suggested: true }),

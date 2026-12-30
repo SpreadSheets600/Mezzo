@@ -21,7 +21,7 @@ export function el<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
-export type LabRoute = "studio" | "text" | "shaders" | "backgrounds";
+export type LabRoute = "studio" | "text" | "shaders" | "backgrounds" | "banners";
 
 export function buildLabNav(active: LabRoute): HTMLElement {
   const items: [LabRoute, string, string][] = [
@@ -29,6 +29,7 @@ export function buildLabNav(active: LabRoute): HTMLElement {
     ["text", "/text", "Text"],
     ["shaders", "/shaders", "Shaders"],
     ["backgrounds", "/backgrounds", "Backgrounds"],
+    ["banners", "/banners", "Banners"],
   ];
   const wrap = el("nav", { class: "nav-switch", "aria-label": "Labs" });
   items.forEach(([id, href, label]) => {

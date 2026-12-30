@@ -1862,6 +1862,12 @@ textarea.text-input {
   text-overflow: ellipsis;
 }
 
+.sample-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
 .ratio-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

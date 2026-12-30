@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "bun ./index.html ./text.html ./shaders.html ./backgrounds.html",
-    "build": "rm -rf dist && bun build ./index.html ./text.html ./shaders.html ./backgrounds.html --outdir dist --minify && cp -r public/. dist/",
+    "dev": "bun ./index.html ./text.html ./shaders.html ./backgrounds.html ./banners.html",
+    "build": "rm -rf dist && bun build ./index.html ./text.html ./shaders.html ./backgrounds.html ./banners.html --outdir dist --minify && cp -r public/. dist/",
     "check": "tsc --noEmit && bun test",
     "deploy": "bun run build && bunx wrangler deploy"
   },

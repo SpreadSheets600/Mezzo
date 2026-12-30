@@ -611,7 +611,7 @@ function buildShell() {
   const stage = el("main", { class: "stage" }, stageScroll);
 
   // On-demand Style Contact Sheet
-  const searchInput = el("input", { type: "search", class: "search-input", placeholder: "Search 137 styles…", "aria-label": "Search styles" }) as HTMLInputElement;
+  const searchInput = el("input", { type: "search", class: "search-input", placeholder: "Search 138 styles…", "aria-label": "Search styles" }) as HTMLInputElement;
   const searchClear = el("button", { type: "button", class: "search-clear", "aria-label": "Clear search", hidden: true }, icon("x"));
   searchInput.addEventListener("input", () => {
     searchQuery = searchInput.value.trim().toLowerCase();
@@ -661,7 +661,7 @@ function buildShell() {
   const inspectorEl = el("aside", { class: "inspector glass", "aria-label": "Adjust parameters and layers" }, inspectorScrollEl);
 
   // Single Primary Bottom Command Dock
-  stylesToggleBtn = el("button", { type: "button", class: "dock-btn", title: "Browse all 137 styles (S)" }, icon("grid"), el("span", { class: "label" }, "Styles")) as HTMLButtonElement;
+  stylesToggleBtn = el("button", { type: "button", class: "dock-btn", title: "Browse all 138 styles (S)" }, icon("grid"), el("span", { class: "label" }, "Styles")) as HTMLButtonElement;
   stylesToggleBtn.addEventListener("click", () => setStylesOpen(!stylesOpen));
 
   const quickFx: [string, string][] = [
