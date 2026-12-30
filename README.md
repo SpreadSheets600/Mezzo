@@ -6,14 +6,15 @@ Local-first WebGL2 image, ASCII, dither, shader, and video studio. Runs entirely
 
 ## Labs
 
-Four unified workspaces sharing one obsidian darkroom interface, dark and light themes, and instant client-side export.
+Five unified workspaces sharing one obsidian darkroom interface, dark and light themes, and instant client-side export.
 
 | Lab | Route | What it does |
 | --- | --- | --- |
-| **Studio** | `/` | Turn photos, animated GIFs, videos, or webcam feeds into 137 real-time WebGL2 effects with multi-layer blending, masks, tone curves, and split compare. |
+| **Studio** | `/` | Turn photos, animated GIFs, videos, or webcam feeds into 138 real-time WebGL2 effects with multi-layer blending, masks, tone curves, and split compare. |
 | **Text Lab** | `/text` | 18 FIGlet ASCII banner fonts with live specimen gallery, frames, themes, animated spinners, box decorators, glitch, blur, censor, text faces, and 16 Unicode fonts. |
 | **Shaders Lab** | `/shaders` | 11 procedural WebGL2 generators (raymarched 3D, metaballs, mesh gradients, clouds, dunes, tunnels, voronoi) piped live through ASCII, dither, halftone, glass, CRT, and more, plus a GLSL code viewer. |
 | **Background Lab** | `/backgrounds` | 4K wallpapers, OG cards, mesh gradients, dunes, ripples, dither textures, glass refraction, film grain, dot/line grids, and CSS copy. |
+| **Banner Studio** | `/banners` | Turns a photo into a clean one-colour dot banner: header, LinkedIn, OG and 16:9 sizes, any two colours, optional text, PNG export. |
 
 ## Screenshots
 
@@ -46,10 +47,11 @@ Hover any live preview to see it across the canvas, or click to apply.
   <img src="docs/screenshots/mobile.png" alt="Mobile layout" width="260" />
 </p>
 
-## Effect Library (137)
+## Effect Library (138)
 
 - **Text & Dots (7):** Characters (ASCII + edge tracing), Typeset, Signal Rain, Keycaps, Dots & Shapes, Braille, Tracking
 - **Pixel (12):** Pixel Art, Mosaic, Bricks, Voxel Cubes, Extrude, Hex Mosaic, LED Matrix, Cross Stitch, Fuse Beads, LCD Pixels, Quadtree, Half Blocks
+- **Dot Bloom:** One-colour Bayer 4x4 dots on an empty ground, tuned for flowers and clouds
 - **Dither (17 algorithms):** Bayer 2x2/4x4/8x8/16x16, Clustered dots, Radial, Lines, White & Blue noise, Floyd-Steinberg, Atkinson, Stucki, Sierra Lite, Jarvis-Judice-Ninke, Burkes
 - **Print (17):** Halftone, CMYK Drops, Risograph, Comic, Sketch, Crosshatch, Engraving, Stipple, Mezzotint, Pointillize, Pop Panels, Cyanotype, Blueprint, Woodblock, Posterize, Crumpled Print, Photocopy
 - **Geometric (11):** Lines, Rings & Spiral, Ridges, Low Poly, Droste, Truchet, Flow Field, Lattice, Contours, Schematic, Wire Grid
@@ -89,7 +91,7 @@ bun install
 bun run dev
 ```
 
-Open `http://localhost:3000` (routes: `/`, `/text`, `/shaders`, `/backgrounds`).
+Open `http://localhost:3000` (routes: `/`, `/text`, `/shaders`, `/backgrounds`, `/banners`).
 
 ## Build & Deploy
 

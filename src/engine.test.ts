@@ -3,6 +3,7 @@ import { defaults } from "./fx/def";
 import { IMAGE_EFFECTS, META, PRESETS, SOURCE_EFFECTS, effects } from "./fx";
 import { fragment } from "./fx/glsl";
 import { curveTable } from "./fx/finish";
+import { dotMask } from "./fx/dotbloom";
 import { decodeRecipe, encodeRecipe, initialState } from "./state";
 import { gifFrameIndex, outputSize } from "./media";
 
@@ -78,4 +79,20 @@ test("defaults clones cleanly without sharing mutable arrays", () => {
   const b = defaults(effects.thermal!);
   (a.pal as string[]).push("#123456");
   expect((b.pal as string[]).length).toBeLessThan((a.pal as string[]).length);
+});
+
+test("dotMask keeps a bright shape, drops specks and leaves flat pictures empty", () => {
+  const w = 60;
+  const h = 40;
+  const shot = (lit: (x: number, y: number) => boolean) => {
+    const px = new Uint8ClampedArray(w * h * 4);
+    for (let i = 0; i < w * h; i++) px.fill(lit(i % w, Math.floor(i / w)) ? 240 : 10, i * 4, i * 4 + 4);
+    return px;
+  };
+  const o = { pick: 0, flip: false, empty: 68, fade: 100, clean: 45 };
+  const speck = (x: number, y: number) => x === 50 && y === 30;
+  const mask = dotMask(shot((x, y) => (x >= 5 && x < 25 && y >= 5 && y < 25) || speck(x, y)), w, h, o);
+  expect(mask[15 * w + 15]).toBe(255);
+  expect(mask[30 * w + 50]).toBe(0);
+  expect(dotMask(shot(() => true), w, h, o).every((v) => v === 0)).toBe(true);
 });
